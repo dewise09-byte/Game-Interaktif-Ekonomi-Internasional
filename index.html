@@ -1,0 +1,4356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET (Tema Pendidikan Ekonomi: Biru, Putih, Kuning)
+       ========================================================================== */
+    :root {
+      --blue-950: #081c3a;
+      --blue-900: #0f2c59;
+      --blue-800: #164082;
+      --blue-700: #1d55ad;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-200: #bfdbfe;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+
+      --yellow-500: #eab308;
+      --yellow-400: #facc15;
+      --yellow-300: #fde047;
+      --yellow-100: #fef9c3;
+
+      --green-700: #15803d;
+      --green-600: #16a34a;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+
+      --orange-600: #ea580c;
+      --orange-500: #f97316;
+      --orange-100: #ffedd5;
+
+      --red-600: #dc2626;
+      --red-500: #ef4444;
+      --red-100: #fee2e2;
+
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+      --shadow-card: 0 14px 36px rgba(8, 28, 58, 0.14);
+      --shadow-btn: 0 6px 16px rgba(15, 44, 89, 0.22);
+      --font-main: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-main);
+      color: var(--slate-900);
+      background-color: var(--blue-900);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. ANIMATED INTERNATIONAL TRADE BACKGROUND (Pelabuhan, Kapal, Globe)
+       ========================================================================== */
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(165deg, #071936 0%, #103269 45%, #1d57b2 82%, #2970d6 100%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .scene-bg svg.trade-backdrop {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    .float-slow {
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+    .float-ship {
+      animation: floatShip 7s ease-in-out infinite;
+    }
+    .spin-globe {
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+    .dash-route {
+      stroke-dasharray: 10 8;
+      animation: dashMove 18s linear infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes floatShip {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.7deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.36; }
+    }
+    @keyframes dashMove {
+      from { stroke-dashoffset: 360; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ==========================================================================
+       3. APP SHELL & VIEWS
+       ========================================================================== */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. BUTTONS (3D Bubble / Gradient Styling)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background 0.2s ease;
+      user-select: none;
+      text-decoration: none;
+      min-height: 46px;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(25%);
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--yellow-400) 0%, #f59e0b 100%);
+      color: var(--blue-950);
+      border-color: #fde68a;
+      box-shadow: 0 6px 0 #b45309, 0 10px 22px rgba(245, 158, 11, 0.35);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #b45309, 0 14px 26px rgba(245, 158, 11, 0.42);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: var(--white);
+      border-color: #93c5fd;
+      box-shadow: 0 5px 0 #1e3a8a, 0 8px 18px rgba(29, 78, 216, 0.32);
+    }
+    .btn-blue:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: var(--blue-900);
+      border-color: var(--blue-200);
+      box-shadow: 0 5px 0 #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .btn-white:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: var(--white);
+      border-color: #86efac;
+      box-shadow: 0 5px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.3);
+    }
+    .btn-success:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: var(--white);
+      border-color: #fdba74;
+      box-shadow: 0 5px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.3);
+    }
+    .btn-warning:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      min-height: 40px;
+      border-radius: 12px;
+    }
+
+    .btn-lg {
+      padding: 15px 28px;
+      font-size: 1.05rem;
+      border-radius: 16px;
+    }
+
+    /* ==========================================================================
+       5. START MENU VIEW
+       ========================================================================== */
+    .menu-card {
+      max-width: 880px;
+      margin: 12px auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-xl);
+      border: 3px solid rgba(250, 204, 21, 0.72);
+      box-shadow: 0 24px 60px rgba(4, 16, 38, 0.42);
+      overflow: hidden;
+    }
+
+    .menu-hero {
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+      color: var(--white);
+      padding: 28px 28px 24px;
+      position: relative;
+      text-align: center;
+      border-bottom: 4px solid var(--yellow-400);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+    }
+
+    .pill-badge.gold {
+      background: var(--yellow-400);
+      color: var(--blue-950);
+      border-color: var(--yellow-300);
+    }
+
+    .menu-title {
+      font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin-bottom: 8px;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-title span {
+      color: var(--yellow-400);
+    }
+
+    .menu-subtitle {
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: var(--blue-100);
+      font-weight: 500;
+    }
+
+    .menu-body {
+      padding: 26px 28px 28px;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .id-box {
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .id-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-600));
+      color: var(--yellow-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .id-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .id-value {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      margin-top: 1px;
+    }
+
+    .student-form {
+      background: var(--white);
+      border: 2px solid var(--blue-100);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.07);
+    }
+
+    .student-form h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--slate-200);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--slate-900);
+      background: var(--slate-100);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    select.input-field {
+      cursor: pointer;
+    }
+
+    select.input-field:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+      color: var(--slate-600);
+    }
+
+    .form-error {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--red-600);
+      display: none;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       6. GAMEPLAY VIEW
+       ========================================================================== */
+    .game-header {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-lg);
+      border: 2px solid rgba(250, 204, 21, 0.7);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      border: 2px solid var(--yellow-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--yellow-400);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: clamp(1rem, 2.2vw, 1.32rem);
+      font-weight: 900;
+      color: var(--blue-900);
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 0.82rem;
+      color: var(--slate-600);
+      font-weight: 600;
+    }
+
+    .student-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--blue-900);
+    }
+
+    .audio-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-200);
+      background: var(--white);
+      color: var(--blue-800);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .audio-toggle:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-500);
+    }
+
+    /* Controls Bar (placed cleanly outside the game grid) */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 1.5fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      border: 2px solid rgba(191, 219, 254, 0.9);
+      box-shadow: 0 6px 18px rgba(8, 28, 58, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-card.highlight-score {
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .stat-value.green { color: var(--green-700); }
+    .stat-value.orange { color: var(--orange-600); }
+    .stat-value.danger {
+      color: var(--red-600);
+      animation: timerPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--blue-100);
+      overflow: hidden;
+      border: 1px solid var(--blue-200);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-600), #22c55e, var(--yellow-400));
+      background-size: 200% 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Workspace Layout: Board Left + Word Panel Right */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.72fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Board Container */
+    .board-panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 3px solid var(--blue-200);
+      box-shadow: var(--shadow-card);
+    }
+
+    .board-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-height: 36px;
+    }
+
+    .selection-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: 0.08em;
+      min-height: 36px;
+      transition: all 0.18s ease;
+    }
+
+    .selection-preview.active {
+      background: var(--yellow-100);
+      border-color: var(--yellow-500);
+      color: var(--blue-950);
+    }
+
+    .selection-preview.correct {
+      background: var(--green-100);
+      border-color: var(--green-500);
+      color: var(--green-700);
+    }
+
+    .selection-preview.wrong {
+      background: var(--red-100);
+      border-color: var(--red-500);
+      color: var(--red-600);
+    }
+
+    .direction-hint-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: var(--slate-100);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .dir-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--blue-700);
+      color: var(--yellow-300);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    /* 20x20 Word Search Grid */
+    .grid-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid var(--blue-800);
+      background: var(--blue-800);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(15, 44, 89, 0.18);
+      touch-action: none; /* Prevents scroll jitter while swiping letters */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .word-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(17, 1fr);
+      grid-template-rows: repeat(17, 1fr);
+      gap: 1px;
+      background: #cbd5e1;
+    }
+
+    .grid-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: var(--blue-950);
+      font-weight: 800;
+      font-size: clamp(0.72rem, 1.8vw, 1.15rem);
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+
+    .grid-cell:hover {
+      background: var(--blue-50);
+    }
+
+    .grid-cell.selected {
+      background: rgba(250, 204, 21, 0.85) !important;
+      color: var(--blue-950) !important;
+      font-weight: 900;
+      z-index: 3;
+    }
+
+    .grid-cell.tap-anchor {
+      background: var(--blue-600) !important;
+      color: var(--white) !important;
+      box-shadow: inset 0 0 0 2px var(--yellow-300);
+    }
+
+    .grid-cell.found {
+      background: rgba(34, 197, 94, 0.24);
+      color: #064e3b;
+      font-weight: 900;
+    }
+
+    .grid-cell.revealed {
+      background: rgba(249, 115, 22, 0.24);
+      color: #7c2d12;
+      font-weight: 900;
+    }
+
+    .grid-cell.just-found {
+      animation: cellPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .grid-cell.wrong-flash {
+      background: rgba(239, 68, 68, 0.42) !important;
+      color: #7f1d1d !important;
+      animation: cellShake 0.36s ease;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(1); background: var(--green-500); color: #fff; }
+      45% { transform: scale(1.22); background: var(--green-500); color: #fff; z-index: 6; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* SVG Highlight Overlay Layer on top of Grid */
+    .grid-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .found-stroke {
+      stroke: rgba(22, 163, 74, 0.42);
+      stroke-linecap: round;
+      fill: none;
+      animation: drawFade 0.35s ease;
+    }
+
+    .revealed-stroke {
+      stroke: rgba(234, 88, 12, 0.46);
+      stroke-linecap: round;
+      stroke-dasharray: 28 18;
+      fill: none;
+    }
+
+    .active-stroke {
+      stroke: rgba(37, 99, 235, 0.42);
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    @keyframes drawFade {
+      from { opacity: 0; stroke-width: 96; }
+      to { opacity: 1; stroke-width: 72; }
+    }
+
+    /* Educational Fact Banner under Board */
+    .fact-banner {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-800));
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      border-left: 5px solid var(--yellow-400);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 62px;
+      transition: all 0.25s ease;
+    }
+
+    .fact-badge {
+      background: var(--yellow-400);
+      color: var(--blue-950);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .fact-text {
+      font-size: 0.86rem;
+      line-height: 1.42;
+      color: var(--blue-50);
+    }
+
+    .fact-text strong {
+      color: var(--yellow-300);
+    }
+
+    /* Word List Side Panel */
+    .words-panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 3px solid var(--blue-200);
+      box-shadow: var(--shadow-card);
+    }
+
+    .words-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--blue-100);
+    }
+
+    .words-panel-header h2 {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .word-count-pill {
+      background: var(--blue-100);
+      color: var(--blue-800);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .space-note {
+      font-size: 0.76rem;
+      color: var(--slate-600);
+      background: var(--yellow-100);
+      border: 1px solid var(--yellow-400);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .word-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .word-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-100);
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+
+    .word-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--blue-700);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .word-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .word-item.found {
+      background: var(--green-100);
+      border-color: var(--green-500);
+      color: var(--green-700);
+    }
+
+    .word-item.found .word-num {
+      background: var(--green-600);
+    }
+
+    .word-item.found .word-label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+
+    .word-item.revealed {
+      background: var(--orange-100);
+      border-color: var(--orange-500);
+      color: #9a3412;
+    }
+
+    .word-item.revealed .word-num {
+      background: var(--orange-600);
+    }
+
+    .word-item.pop-item {
+      animation: itemPop 0.5s ease;
+    }
+
+    @keyframes itemPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3); }
+      100% { transform: scale(1); }
+    }
+
+    .reveal-summary-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px solid var(--orange-500);
+      text-align: center;
+    }
+
+    .reveal-summary-bar p {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #9a3412;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       7. FLOATING TOAST & CONFETTI
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: 2px solid #86efac;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 28px rgba(21, 128, 61, 0.4);
+      animation: toastPop 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: #fca5a5;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.38);
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.9); }
+      14% { opacity: 1; transform: translateY(0) scale(1.03); }
+      22% { transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-12px); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* ==========================================================================
+       8. MODALS (Petunjuk, Konfirmasi, Hasil Akhir)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(8, 28, 58, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      border: 3px solid var(--yellow-400);
+      box-shadow: 0 28px 70px rgba(4, 16, 38, 0.5);
+      animation: modalScale 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalScale {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      color: var(--white);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--yellow-400);
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      line-height: 1.48;
+      color: var(--slate-700);
+      background: var(--blue-50);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--blue-100);
+    }
+
+    .guide-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--blue-700);
+      color: var(--yellow-300);
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .dir-card {
+      background: var(--yellow-100);
+      border: 1.5px solid var(--yellow-400);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue-950);
+    }
+
+    .dir-arrow-big {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue-800);
+      color: var(--yellow-300);
+      font-size: 1.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .score-tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tier-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* End Game Result Modal */
+    .result-banner {
+      background: linear-gradient(135deg, var(--blue-900) 0%, #1d4ed8 100%);
+      color: var(--white);
+      padding: 26px 24px 22px;
+      text-align: center;
+      border-bottom: 4px solid var(--yellow-400);
+    }
+
+    .trophy-circle {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--yellow-300), #f59e0b);
+      color: var(--blue-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.45);
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .result-headline {
+      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--yellow-300);
+      margin-bottom: 6px;
+    }
+
+    .result-sub {
+      font-size: 0.9rem;
+      color: var(--blue-100);
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .res-item {
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .res-item.full {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .res-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .res-val {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      margin-top: 3px;
+    }
+
+    .predikat-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .predikat-sb { background: var(--green-100); color: var(--green-700); border: 2px solid var(--green-500); }
+    .predikat-b  { background: var(--blue-100); color: var(--blue-800); border: 2px solid var(--blue-500); }
+    .predikat-c  { background: var(--yellow-100); color: #854d0e; border: 2px solid var(--yellow-500); }
+    .predikat-p  { background: var(--red-100); color: var(--red-600); border: 2px solid var(--red-500); }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 24px 24px;
+    }
+
+    /* ==========================================================================
+       8B. CERTIFICATE MODAL & PRINT STYLING
+       ========================================================================== */
+    .cert-modal-box {
+      max-width: 820px;
+    }
+
+    .certificate-paper {
+      position: relative;
+      background: linear-gradient(155deg, #ffffff 0%, #f8fbff 55%, #fefce8 100%);
+      border: 6px solid var(--blue-900);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(8, 28, 58, 0.18);
+      overflow: hidden;
+    }
+
+    .certificate-inner {
+      position: relative;
+      border: 2.5px solid var(--yellow-500);
+      border-radius: 12px;
+      padding: 26px 28px 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at top right, rgba(250, 204, 21, 0.14), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.1), transparent 45%);
+    }
+
+    .cert-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border: 4px solid var(--blue-800);
+      pointer-events: none;
+    }
+    .cert-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+    .cert-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+    .cert-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+    .cert-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
+
+    .cert-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      color: var(--yellow-300);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--yellow-400);
+      margin-bottom: 12px;
+    }
+
+    .cert-heading {
+      font-size: clamp(1.35rem, 3.2vw, 2rem);
+      font-weight: 900;
+      color: var(--blue-950);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .cert-subheading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--blue-700);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .cert-divider {
+      width: 140px;
+      height: 4px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-800), var(--yellow-400), var(--blue-800));
+    }
+
+    .cert-given-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-bottom: 6px;
+    }
+
+    .cert-student-name {
+      font-size: clamp(1.35rem, 3.5vw, 2.05rem);
+      font-weight: 900;
+      color: var(--blue-900);
+      border-bottom: 2.5px dashed var(--yellow-500);
+      display: inline-block;
+      padding: 2px 24px 6px;
+      margin-bottom: 8px;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .cert-class-line {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--blue-700);
+      margin-bottom: 12px;
+    }
+
+    .cert-desc {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--slate-700);
+      max-width: 600px;
+      margin: 0 auto 16px;
+      font-weight: 600;
+    }
+
+    .cert-stats-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .cert-stat-box {
+      background: rgba(239, 246, 255, 0.92);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 12px;
+      padding: 11px 28px;
+      min-width: 230px;
+    }
+
+    .cert-stat-box.gold-box {
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .cert-stat-k {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .cert-stat-v {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      margin-top: 3px;
+    }
+
+    .cert-footer-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--blue-100);
+    }
+
+    .cert-sign-col {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      font-weight: 700;
+    }
+
+    .cert-sign-line {
+      width: 150px;
+      max-width: 100%;
+      margin: 26px auto 5px;
+      border-bottom: 1.5px solid var(--blue-900);
+    }
+
+    .cert-sign-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--blue-900);
+    }
+
+    .cert-seal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cert-seal {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--yellow-300), #f59e0b);
+      border: 3px solid var(--blue-900);
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue-950);
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .cert-code-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       8C. KIRIM NILAI & DASHBOARD GURU STYLING
+       ========================================================================== */
+    .send-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue-900);
+    }
+
+    .send-status-banner.sent {
+      background: var(--green-100);
+      border-color: var(--green-500);
+      color: var(--green-700);
+    }
+
+    .teacher-modal-box {
+      max-width: 1020px;
+    }
+
+    .teacher-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .teacher-kpi-card {
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .teacher-kpi-card.gold {
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .teacher-kpi-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .teacher-kpi-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      margin-top: 3px;
+    }
+
+    .teacher-toolbar {
+      display: grid;
+      grid-template-columns: 165px 1fr 185px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .teacher-toolbar .input-field {
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .teacher-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 2px solid var(--blue-100);
+      border-radius: 14px;
+      background: var(--white);
+      max-height: 360px;
+    }
+
+    .teacher-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    .teacher-table thead {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--blue-900);
+      color: var(--white);
+    }
+
+    .teacher-table th {
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .teacher-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      color: var(--slate-800);
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .teacher-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .teacher-table tbody tr:hover {
+      background: var(--blue-50);
+    }
+
+    .badge-predikat-sm {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .empty-dashboard-state {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--slate-600);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Print Mode: Hanya tampilkan Sertifikat secara rapi */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #certificate-paper, #certificate-paper * {
+        visibility: visible;
+      }
+      #certificate-paper {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        max-width: 100%;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE BREAKPOINTS (Tablet & Mobile Optimization)
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .word-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-container {
+        padding: 10px;
+      }
+      .menu-hero {
+        padding: 22px 16px 18px;
+      }
+      .menu-body {
+        padding: 18px 16px 20px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stat-card.progress-card {
+        grid-column: 1 / -1;
+      }
+      .board-panel, .words-panel {
+        padding: 12px;
+      }
+      .word-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-cell {
+        font-size: clamp(0.64rem, 2.9vw, 0.96rem);
+      }
+      .teacher-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .teacher-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .dir-grid, .score-tier-grid, .result-grid {
+        grid-template-columns: 1fr;
+      }
+      .certificate-inner {
+        padding: 18px 14px 16px;
+      }
+      .cert-stat-box {
+        min-width: 190px;
+        padding: 10px 18px;
+      }
+      .cert-footer-row {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .btn-sm {
+        padding: 8px 11px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .grid-cell {
+        font-size: 0.62rem;
+      }
+      .word-item {
+        font-size: 0.7rem;
+        padding: 7px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       BACKGROUND ILUSTRASI EKONOMI INTERNASIONAL (Globe, Kapal Kontainer, Pelabuhan)
+       ========================================================================= -->
+  <div class="scene-bg" aria-hidden="true">
+    <svg class="trade-backdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0b295a" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#06142e" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="goldGlow" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+
+      <!-- Globe Perdagangan Dunia (Kanan Atas) -->
+      <g class="spin-globe" transform="translate(1190, 210)">
+        <circle cx="0" cy="0" r="175" fill="none" stroke="#93c5fd" stroke-width="2" />
+        <ellipse cx="0" cy="0" rx="175" ry="62" fill="none" stroke="#93c5fd" stroke-width="1.6" />
+        <ellipse cx="0" cy="0" rx="175" ry="122" fill="none" stroke="#93c5fd" stroke-width="1.4" />
+        <ellipse cx="0" cy="0" rx="68" ry="175" fill="none" stroke="#93c5fd" stroke-width="1.6" />
+        <ellipse cx="0" cy="0" rx="126" ry="175" fill="none" stroke="#93c5fd" stroke-width="1.4" />
+        <line x1="-175" y1="0" x2="175" y2="0" stroke="#fde047" stroke-width="1.5" stroke-dasharray="6 6" />
+        <line x1="0" y1="-175" x2="0" y2="175" stroke="#93c5fd" stroke-width="1.5" />
+      </g>
+
+      <!-- Garis Rute Perdagangan Ekspor-Impor Global -->
+      <path class="dash-route" d="M 110 260 Q 560 40 1180 210" fill="none" stroke="#facc15" stroke-width="2.5" opacity="0.42" />
+      <path class="dash-route" d="M 240 520 Q 740 240 1320 430" fill="none" stroke="#93c5fd" stroke-width="2" opacity="0.34" />
+      <circle cx="110" cy="260" r="6" fill="#facc15" opacity="0.6" />
+      <circle cx="1180" cy="210" r="7" fill="#facc15" opacity="0.7" />
+      <circle cx="560" cy="148" r="5" fill="#ffffff" opacity="0.65" />
+
+      <!-- Pesawat Kargo (Ilustrasi Ekspor Udara) -->
+      <g class="float-slow" transform="translate(310, 128) rotate(-10)" opacity="0.28">
+        <path d="M0 14 L44 10 L62 0 L70 2 L58 14 L84 14 L92 8 L96 10 L90 18 L96 26 L92 28 L84 22 L58 22 L70 34 L62 36 L44 26 L0 22 Z" fill="#fde047" />
+      </g>
+
+      <!-- Siluet Pelabuhan & Crane Kontainer (Kiri Bawah) -->
+      <g opacity="0.26" transform="translate(20, 520)">
+        <!-- Dermaga -->
+        <rect x="0" y="195" width="460" height="36" fill="#93c5fd" rx="4" />
+        <!-- Crane 1 -->
+        <path d="M70 195 L90 60 L120 60 L140 195 M82 115 L128 115 M40 72 L240 48 L240 60 L40 82 Z" fill="none" stroke="#fde047" stroke-width="5" stroke-linejoin="round" />
+        <line x1="205" y1="54" x2="205" y2="128" stroke="#fde047" stroke-width="2.5" />
+        <rect x="184" y="128" width="42" height="22" fill="#facc15" rx="2" />
+        <!-- Crane 2 -->
+        <path d="M265 195 L282 88 L306 88 L322 195 M240 96 L405 76" fill="none" stroke="#bfdbfe" stroke-width="4.5" stroke-linejoin="round" />
+        <!-- Tumpukan Kontainer Pelabuhan -->
+        <rect x="16" y="165" width="46" height="28" fill="#facc15" rx="2" />
+        <rect x="16" y="135" width="46" height="28" fill="#60a5fa" rx="2" />
+        <rect x="336" y="165" width="52" height="28" fill="#60a5fa" rx="2" />
+        <rect x="392" y="165" width="52" height="28" fill="#facc15" rx="2" />
+        <rect x="364" y="135" width="52" height="28" fill="#ffffff" rx="2" />
+      </g>
+
+      <!-- Kapal Kontainer Ekspor-Impor (Kanan Bawah) -->
+      <g class="float-ship" opacity="0.3" transform="translate(880, 575)">
+        <!-- Lambung Kapal -->
+        <path d="M30 135 L465 135 L430 185 L68 185 Z" fill="#0f172a" stroke="#93c5fd" stroke-width="3" />
+        <path d="M46 155 L448 155" stroke="#facc15" stroke-width="4" />
+        <!-- Anjungan Kapal -->
+        <rect x="355" y="55" width="56" height="80" fill="#ffffff" rx="4" />
+        <rect x="364" y="68" width="38" height="14" fill="#1d4ed8" rx="2" />
+        <rect x="380" y="34" width="16" height="22" fill="#facc15" rx="2" />
+        <!-- Kontainer di atas Kapal -->
+        <rect x="82" y="103" width="60" height="30" fill="#facc15" rx="2" />
+        <rect x="146" y="103" width="60" height="30" fill="#60a5fa" rx="2" />
+        <rect x="210" y="103" width="60" height="30" fill="#ef4444" rx="2" />
+        <rect x="274" y="103" width="60" height="30" fill="#22c55e" rx="2" />
+        <rect x="114" y="71" width="60" height="30" fill="#ffffff" rx="2" />
+        <rect x="178" y="71" width="60" height="30" fill="#facc15" rx="2" />
+        <rect x="242" y="71" width="60" height="30" fill="#60a5fa" rx="2" />
+        <rect x="178" y="39" width="60" height="30" fill="#38bdf8" rx="2" />
+      </g>
+
+      <!-- Gelombang Laut Bawah -->
+      <path d="M0 745 Q 180 715 360 745 T 720 745 T 1080 745 T 1440 745 L 1440 900 L 0 900 Z" fill="url(#seaGrad)" />
+      <path d="M0 785 Q 200 760 400 785 T 800 785 T 1200 785 T 1440 785 L 1440 900 L 0 900 Z" fill="#071a38" opacity="0.65" />
+    </svg>
+  </div>
+
+  <!-- Canvas Konfeti Kemenangan -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Toast Feedback -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       MAIN APPLICATION CONTAINER
+       ========================================================================= -->
+  <main class="app-container">
+    <!-- =======================================================================
+         VIEW 1: HALAMAN MENU UTAMA
+         ======================================================================= -->
+    <section id="menu-view" class="view active" aria-label="Menu Utama">
+      <div class="menu-card">
+        <div class="menu-hero">
+          <div class="badge-row">
+            <span class="pill-badge gold">EKONOMI KELAS XII SMA</span>
+            <span class="pill-badge">FASE F • KURIKULUM MERDEKA</span>
+            <span class="pill-badge">PAPAN 17 × 17 • 20 ISTILAH</span>
+          </div>
+          <h1 class="menu-title">
+            WORD SEARCH CHALLENGE – <span>EKONOMI INTERNASIONAL</span>
+          </h1>
+          <p class="menu-subtitle">
+            Temukan 20 Istilah Penting dalam Perdagangan Internasional
+          </p>
+        </div>
+
+        <div class="menu-body">
+          <!-- Identitas Pembelajaran -->
+          <div class="identity-grid">
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Materi Pokok</div>
+                <div class="id-value">Ekonomi Internasional</div>
+              </div>
+            </div>
+
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Papan Huruf</div>
+                <div class="id-value">17 × 17 (289 Kotak)</div>
+              </div>
+            </div>
+
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Target &amp; Poin</div>
+                <div class="id-value">20 Kata × 5 = 100</div>
+              </div>
+            </div>
+
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 19 12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Arah Pencarian</div>
+                <div class="id-value">→ &nbsp; ↓ &nbsp; ↘ &nbsp; ↙</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Identitas Peserta Didik -->
+          <div class="student-form">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d55ad" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Data Peserta Didik
+            </h3>
+            <div class="form-row">
+              <div class="input-group">
+                <label for="student-class">Kelas</label>
+                <select id="student-class" class="input-field" aria-label="Pilih Kelas">
+                  <option value="">-- Pilih Kelas --</option>
+                  <option value="XII-1">XII-1</option>
+                  <option value="XII-2">XII-2</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="student-name">Nama Lengkap Peserta Didik</label>
+                <select id="student-name" class="input-field" aria-label="Pilih Nama Lengkap Peserta Didik" disabled>
+                  <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
+                </select>
+              </div>
+            </div>
+            <p class="form-error" id="form-error">
+              Mohon pilih Kelas dan Nama Peserta Didik terlebih dahulu sebelum memulai permainan.
+            </p>
+          </div>
+
+          <!-- Tombol Aksi Utama -->
+          <div class="menu-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-start-game">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              MULAI PERMAINAN
+            </button>
+            <button type="button" class="btn btn-blue btn-lg" id="btn-menu-guide">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              PETUNJUK
+            </button>
+            <button type="button" class="btn btn-success btn-lg" id="btn-menu-certificate" style="display:none;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              SERTIFIKAT
+            </button>
+            <button type="button" class="btn btn-white btn-lg" id="btn-menu-dashboard">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+              DASHBOARD GURU
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: HALAMAN PERMAINAN WORD SEARCH 20 x 20
+         ======================================================================= -->
+    <section id="game-view" class="view" aria-label="Papan Permainan Word Search">
+      <!-- Header Informasi Game -->
+      <header class="game-header">
+        <div class="header-brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div class="header-title">WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL</div>
+            <div class="header-subtitle">Temukan 20 Istilah Penting dalam Perdagangan Internasional • Kelas XII Fase F</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="student-chip" id="header-student-info">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="display-student">Peserta Didik • XII</span>
+          </div>
+          <button type="button" class="audio-toggle" id="btn-audio-toggle" title="Aktifkan/Matikan Efek Suara" aria-label="Suara">
+            <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Baris Tombol Kontrol (Di luar Papan Permainan) -->
+      <nav class="controls-bar" aria-label="Kontrol Permainan">
+        <button type="button" class="btn btn-blue btn-sm" id="btn-game-guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          PETUNJUK
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-restart-game">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span id="restart-btn-text">ULANGI PERMAINAN (2x)</span>
+        </button>
+        <button type="button" class="btn btn-success btn-sm" id="btn-finish-early">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          SELESAI
+        </button>
+        <button type="button" class="btn btn-success btn-sm" id="btn-open-certificate" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          SERTIFIKAT
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-send-score-bar" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span id="send-bar-text">KIRIM NILAI</span>
+        </button>
+        <button type="button" class="btn btn-white btn-sm" id="btn-back-menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          KEMBALI KE MENU
+        </button>
+      </nav>
+
+      <!-- Statistik & Progres Pencarian -->
+      <section class="stats-strip" aria-label="Statistik Permainan">
+        <div class="stat-card">
+          <div class="stat-label">Kata Ditemukan</div>
+          <div class="stat-value green"><span id="stat-found">0</span><small style="font-size:0.78rem; color:#64748b;">/ 20</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Belum Ditemukan</div>
+          <div class="stat-value orange"><span id="stat-remaining">20</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sisa Waktu (25 Menit)</div>
+          <div class="stat-value" id="stat-timer">25:00</div>
+        </div>
+        <div class="stat-card highlight-score">
+          <div class="stat-label">Nilai Otomatis</div>
+          <div class="stat-value"><span id="stat-score">0</span><small style="font-size:0.78rem; color:#64748b;">/ 100</small></div>
+        </div>
+        <div class="stat-card progress-card">
+          <div class="progress-wrap">
+            <span class="stat-label" style="margin:0;">Progres Pencarian</span>
+            <strong id="stat-percent" style="font-size:0.9rem; color:var(--blue-800);">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Area Utama: Papan 20x20 + Daftar 20 Kata -->
+      <div class="workspace">
+        <!-- Papan Huruf 20 x 20 -->
+        <div class="board-panel">
+          <div class="board-top-bar">
+            <div class="selection-preview" id="selection-preview">
+              Tarik huruf pertama hingga huruf terakhir
+            </div>
+            <div class="direction-hint-bar" title="Arah Pencarian yang Diperbolehkan">
+              <span>Arah:</span>
+              <span class="dir-pill">→</span>
+              <span class="dir-pill">↓</span>
+              <span class="dir-pill">↘</span>
+              <span class="dir-pill">↙</span>
+            </div>
+          </div>
+
+          <div class="grid-stage" id="grid-stage">
+            <div class="word-grid" id="word-grid" role="grid" aria-label="Papan Word Search 17 kali 17"></div>
+            <svg class="grid-overlay-svg" id="grid-overlay" viewBox="0 0 1700 1700" preserveAspectRatio="none"></svg>
+          </div>
+
+          <!-- Info Edukatif Istilah Ekonomi -->
+          <div class="fact-banner" id="fact-banner">
+            <span class="fact-badge">INFO EKONOMI</span>
+            <p class="fact-text" id="fact-text">
+              Pilih huruf pertama lalu geser kursor/jari ke huruf terakhir pada arah <strong>→, ↓, ↘, atau ↙</strong>. Setiap kata benar bernilai <strong>5 poin</strong>!
+            </p>
+          </div>
+        </div>
+
+        <!-- Panel Daftar 20 Kata Target -->
+        <aside class="words-panel" aria-label="Daftar 20 Kata yang Harus Dicari">
+          <div class="words-panel-header">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d55ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Daftar 20 Istilah
+            </h2>
+            <span class="word-count-pill" id="word-list-badge">0 / 20</span>
+          </div>
+
+          <div class="space-note">
+            <strong>Catatan:</strong> Istilah 2 kata ditampilkan tanpa spasi di papan huruf (<em>NERACAPEMBAYARAN</em> &amp; <em>KEBIJAKANPROTEKSI</em>).
+          </div>
+
+          <ul class="word-list" id="word-list"></ul>
+
+          <!-- Banner setelah Cek Jawaban ditekan -->
+          <div class="reveal-summary-bar" id="reveal-summary-bar">
+            <p>Semua sisa jawaban telah ditandai dengan warna <strong>oranye</strong> pada papan huruf.</p>
+            <button type="button" class="btn btn-success btn-sm" id="btn-show-summary-after-reveal" style="width:100%;">
+              LIHAT RINGKASAN NILAI AKHIR
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: PETUNJUK PERMAINAN
+       ========================================================================= -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="guide-modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Petunjuk Permainan
+        </h3>
+        <button type="button" class="modal-close" data-close="guide-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-list">
+          <li><span class="guide-step">1</span><span>Amati daftar <strong>20 istilah Ekonomi Internasional</strong> yang tersedia di samping/bawah papan huruf berukuran <strong>17 × 17</strong>.</span></li>
+          <li><span class="guide-step">2</span><span>Klik/sentuh huruf pertama, lalu <strong>tarik atau geser</strong> hingga huruf terakhir dalam satu garis lurus. Di layar sentuh HP, kamu juga dapat mengetuk huruf pertama lalu mengetuk huruf terakhir!</span></li>
+          <li><span class="guide-step">3</span><span>Istilah yang terdiri dari dua kata ditulis <strong>tanpa spasi</strong>, yaitu <strong>NERACAPEMBAYARAN</strong> dan <strong>KEBIJAKANPROTEKSI</strong>.</span></li>
+          <li><span class="guide-step">4</span><span>Jika benar, kata otomatis ditandai warna <strong>hijau</strong>, dicoret dari daftar, mengeluarkan efek suara, dan menambah <strong>+5 poin</strong>. Jika salah, pilihan otomatis dibatalkan.</span></li>
+          <li><span class="guide-step">5</span><span>Waktu penyelesaian permainan adalah <strong>25 menit hitung mundur</strong>. Jika waktu habis, permainan berakhir otomatis dan nilai langsung dihitung.</span></li>
+        </ol>
+
+        <h4 style="font-size:0.9rem; font-weight:800; color:var(--blue-900); margin-bottom:8px;">4 Arah Pencarian yang Diperbolehkan (Tidak Terbalik &amp; Tidak Melengkung):</h4>
+        <div class="dir-grid">
+          <div class="dir-card"><span class="dir-arrow-big">→</span><span>Mendatar: kiri ke kanan</span></div>
+          <div class="dir-card"><span class="dir-arrow-big">↓</span><span>Menurun: atas ke bawah</span></div>
+          <div class="dir-card"><span class="dir-arrow-big">↘</span><span>Diagonal: kiri atas ke kanan bawah</span></div>
+          <div class="dir-card"><span class="dir-arrow-big">↙</span><span>Diagonal: kanan atas ke kiri bawah</span></div>
+        </div>
+
+        <h4 style="font-size:0.9rem; font-weight:800; color:var(--blue-900); margin-bottom:8px;">Sistem Penilaian Otomatis (Maksimal 100):</h4>
+        <div class="score-tier-grid">
+          <div class="tier-chip predikat-sb">90 – 100 : Sangat Baik</div>
+          <div class="tier-chip predikat-b">80 – 89 : Baik</div>
+          <div class="tier-chip predikat-c">70 – 79 : Cukup</div>
+          <div class="tier-chip predikat-p">0 – 69 : Perlu Belajar Lagi</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="guide-modal">
+          MENGERTI, SIAP BERMAIN!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: KONFIRMASI AKSI (Pengganti confirm() bawaan browser)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="confirm-title">Konfirmasi</h3>
+        <button type="button" class="modal-close" data-close="confirm-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="font-size:0.95rem; line-height:1.55; color:var(--slate-700); font-weight:600;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-white" data-close="confirm-modal">BATAL</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ok">YA, LANJUTKAN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: TAMPILAN AKHIR PERMAINAN (SKOR, PREDIKAT, WAKTU, MAIN LAGI)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-headline">
+    <div class="modal-box">
+      <div class="result-banner">
+        <div class="trophy-circle" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h2 class="result-headline" id="result-headline">
+          SELAMAT! KAMU BERHASIL MENYELESAIKAN WORD SEARCH EKONOMI INTERNASIONAL!
+        </h2>
+        <p class="result-sub" id="result-sub">
+          Ringkasan hasil belajar Ekonomi Kelas XII Fase F
+        </p>
+      </div>
+
+      <div class="modal-body">
+        <div class="result-grid">
+          <div class="res-item">
+            <div class="res-label">Nama Peserta Didik</div>
+            <div class="res-val" id="res-name">-</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Kelas</div>
+            <div class="res-val" id="res-class">-</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Jumlah Kata Ditemukan</div>
+            <div class="res-val" id="res-found">0 / 20</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Jumlah Jawaban Benar</div>
+            <div class="res-val" id="res-correct">0 Kata</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Total Nilai</div>
+            <div class="res-val" id="res-score" style="font-size:1.35rem; color:var(--green-700);">0</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Waktu Penyelesaian</div>
+            <div class="res-val" id="res-time">00:00</div>
+          </div>
+          <div class="res-item full">
+            <div class="res-label">Predikat Hasil Permainan</div>
+            <div><span class="predikat-badge predikat-sb" id="res-predikat">Sangat Baik</span></div>
+          </div>
+        </div>
+
+        <div class="send-status-banner" id="send-status-banner">
+          <span id="send-status-text">Klik tombol <strong>Kirim ke Dashboard Guru</strong> untuk melaporkan hasil nilaimu.</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-send-score">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span id="send-btn-text">KIRIM KE DASHBOARD GURU</span>
+        </button>
+        <button type="button" class="btn btn-success btn-lg" id="btn-view-certificate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          LIHAT SERTIFIKAT
+        </button>
+        <button type="button" class="btn btn-white btn-lg" id="btn-result-menu">
+          KEMBALI KE MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: MENU SERTIFIKAT PENGHARGAAN (Tersedia Setelah Permainan Selesai)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="certificate-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+    <div class="modal-box cert-modal-box">
+      <div class="modal-header">
+        <h3 id="cert-modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          Sertifikat Penghargaan Peserta Didik
+        </h3>
+        <button type="button" class="modal-close" data-close="certificate-modal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="certificate-paper" id="certificate-paper">
+          <div class="certificate-inner">
+            <span class="cert-corner tl" aria-hidden="true"></span>
+            <span class="cert-corner tr" aria-hidden="true"></span>
+            <span class="cert-corner bl" aria-hidden="true"></span>
+            <span class="cert-corner br" aria-hidden="true"></span>
+
+            <div class="cert-top-badge">
+              <span>EKONOMI KELAS XII SMA • FASE F • KURIKULUM MERDEKA</span>
+            </div>
+
+            <h2 class="cert-heading">SERTIFIKAT PENGHARGAAN</h2>
+            <div class="cert-subheading">WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL</div>
+            <div class="cert-divider"></div>
+
+            <div class="cert-given-label">Diberikan dengan bangga kepada:</div>
+            <div class="cert-student-name" id="cert-name">Nama Peserta Didik</div>
+            <div class="cert-class-line">Kelas <span id="cert-class">XII-1</span></div>
+
+            <p class="cert-desc" id="cert-desc">
+              Telah berhasil menyelesaikan tantangan pembelajaran interaktif <strong>Word Search Challenge – Ekonomi Internasional</strong> pada materi <em>Ekonomi Internasional</em> dengan capaian hasil sebagai berikut:
+            </p>
+
+            <div class="cert-stats-row">
+              <div class="cert-stat-box gold-box">
+                <div class="cert-stat-k">Predikat</div>
+                <div class="cert-stat-v" id="cert-predikat" style="font-size:1.12rem;">Sangat Baik</div>
+              </div>
+            </div>
+
+            <div class="cert-footer-row">
+              <div class="cert-sign-col">
+                <div>Tanggal Penyelesaian</div>
+                <div class="cert-sign-name" id="cert-date" style="margin-top:4px;">-</div>
+                <div class="cert-sign-line"></div>
+                <div>Guru Mata Pelajaran Ekonomi</div>
+              </div>
+
+              <div class="cert-seal-wrap">
+                <div class="cert-seal" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span style="font-size:0.62rem; margin-top:2px;">LULUS</span>
+                </div>
+                <div class="cert-code-meta" id="cert-code">ID: EKO-XII-2026-0000</div>
+              </div>
+
+              <div class="cert-sign-col">
+                <div>Peserta Didik</div>
+                <div style="margin-top:4px; visibility:hidden;">-</div>
+                <div class="cert-sign-line"></div>
+                <div class="cert-sign-name" id="cert-sign-student">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-download-cert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          UNDUH SERTIFIKAT (PNG)
+        </button>
+        <button type="button" class="btn btn-blue" id="btn-print-cert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          CETAK SERTIFIKAT
+        </button>
+        <button type="button" class="btn btn-white" id="btn-cert-back-result">
+          KEMBALI KE HASIL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4B: VERIFIKASI SANDI DASHBOARD GURU
+       ========================================================================= -->
+  <div class="modal-backdrop" id="teacher-auth-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-auth-title">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="teacher-auth-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Akses Khusus Guru
+        </h3>
+        <button type="button" class="modal-close" data-close="teacher-auth-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem; line-height:1.5; color:var(--slate-700); font-weight:600; margin-bottom:14px;">
+          Menu <strong>Dashboard Guru</strong> dilindungi kata sandi. Masukkan sandi guru untuk melihat rekap nilai peserta didik.
+        </p>
+        <div class="input-group">
+          <label for="teacher-password-input">Kata Sandi Guru</label>
+          <input
+            type="password"
+            id="teacher-password-input"
+            class="input-field"
+            placeholder="Masukkan sandi guru..."
+            autocomplete="off"
+            inputmode="numeric"
+          />
+        </div>
+        <p class="form-error" id="teacher-auth-error">
+          Sandi salah! Akses ke Dashboard Guru ditolak.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-white" data-close="teacher-auth-modal">BATAL</button>
+        <button type="button" class="btn btn-primary" id="btn-teacher-auth-submit">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          MASUK DASHBOARD
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 5: DASHBOARD GURU (REKAP HASIL NILAI PESERTA DIDIK)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="teacher-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="modal-box teacher-modal-box">
+      <div class="modal-header">
+        <h3 id="teacher-modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          Dashboard Guru – Rekap Nilai Ekonomi Internasional
+        </h3>
+        <button type="button" class="modal-close" data-close="teacher-modal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Ringkasan Statistik Kelas -->
+        <div class="teacher-kpi-grid">
+          <div class="teacher-kpi-card">
+            <div class="teacher-kpi-label">Peserta Mengirim</div>
+            <div class="teacher-kpi-val" id="kpi-total-students">0</div>
+          </div>
+          <div class="teacher-kpi-card gold">
+            <div class="teacher-kpi-label">Rata-Rata Nilai</div>
+            <div class="teacher-kpi-val" id="kpi-avg-score">0</div>
+          </div>
+          <div class="teacher-kpi-card">
+            <div class="teacher-kpi-label">Nilai Tertinggi</div>
+            <div class="teacher-kpi-val" style="color:var(--green-700);" id="kpi-max-score">0</div>
+          </div>
+          <div class="teacher-kpi-card gold">
+            <div class="teacher-kpi-label">Ketuntasan (≥ 70)</div>
+            <div class="teacher-kpi-val" id="kpi-pass-rate">0%</div>
+          </div>
+        </div>
+
+        <!-- Filter Kelas, Pencarian, & Urutan -->
+        <div class="teacher-toolbar">
+          <select id="teacher-filter-class" class="input-field" aria-label="Filter Kelas">
+            <option value="ALL">Semua Kelas</option>
+            <option value="XII-1">Kelas XII-1</option>
+            <option value="XII-2">Kelas XII-2</option>
+          </select>
+          <input type="text" id="teacher-search-input" class="input-field" placeholder="Cari nama peserta didik..." aria-label="Cari nama peserta didik" />
+          <select id="teacher-sort-select" class="input-field" aria-label="Urutkan Hasil">
+            <option value="newest">Terbaru Dikirim</option>
+            <option value="highest">Nilai Tertinggi</option>
+            <option value="name">Nama (A – Z)</option>
+          </select>
+        </div>
+
+        <!-- Tabel Rekap Nilai -->
+        <div class="teacher-table-wrap">
+          <table class="teacher-table" aria-label="Tabel Rekap Nilai Peserta Didik">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Peserta Didik</th>
+                <th>Kelas</th>
+                <th>Ditemukan</th>
+                <th>Nilai</th>
+                <th>Waktu</th>
+                <th>Predikat</th>
+                <th>Waktu Kirim</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-table-body">
+              <tr>
+                <td colspan="8" class="empty-dashboard-state">
+                  Belum ada hasil nilai yang dikirimkan oleh peserta didik.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success btn-sm" id="btn-teacher-export-csv">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          UNDUH REKAP (CSV)
+        </button>
+        <button type="button" class="btn btn-blue btn-sm" id="btn-teacher-copy-summary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          SALIN REKAP
+        </button>
+        <button type="button" class="btn btn-warning btn-sm" id="btn-teacher-clear-data">
+          RESET REKAP
+        </button>
+        <button type="button" class="btn btn-white btn-sm" data-close="teacher-modal">
+          TUTUP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT GAME ENGINE (100% Self-Contained & Cloud Dashboard Ready)
+       ========================================================================= -->
+  <script type="module">
+    (async function () {
+      'use strict';
+
+      /* =======================================================================
+         0. SINKRONISASI CLOUD DASHBOARD GURU (FIRESTORE + CADANGAN OFFLINE)
+         ======================================================================= */
+      const LOCAL_STORAGE_KEY = 'ws_ekonomi_xii_teacher_records_v1';
+
+      const cloudStore = {
+        db: null,
+        auth: null,
+        user: null,
+        appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+        collectionRef: null,
+        docFn: null,
+        setDocFn: null,
+        deleteDocFn: null,
+        records: [],
+        sessionFallback: loadLocalRecords()
+      };
+
+      function loadLocalRecords() {
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalRecords(list) {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {
+          // Abaikan jika penyimpanan lokal dibatasi
+        }
+      }
+
+      async function initCloudDashboard() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+          const firebaseConfig = JSON.parse(__firebase_config);
+
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+
+          const app = appMod.initializeApp(firebaseConfig);
+          cloudStore.auth = authMod.getAuth(app);
+          cloudStore.db = fsMod.getFirestore(app);
+          cloudStore.docFn = fsMod.doc;
+          cloudStore.setDocFn = fsMod.setDoc;
+          cloudStore.deleteDocFn = fsMod.deleteDoc;
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await authMod.signInWithCustomToken(cloudStore.auth, __initial_auth_token);
+            cloudStore.user = cred.user;
+          } else {
+            const cred = await authMod.signInAnonymously(cloudStore.auth);
+            cloudStore.user = cred.user;
+          }
+
+          if (!cloudStore.user) return;
+
+          cloudStore.collectionRef = fsMod.collection(
+            cloudStore.db,
+            'artifacts',
+            cloudStore.appId,
+            'public',
+            'data',
+            'hasil_word_search'
+          );
+
+          fsMod.onSnapshot(
+            cloudStore.collectionRef,
+            (snapshot) => {
+              const list = [];
+              snapshot.forEach((docSnap) => {
+                list.push({ id: docSnap.id, ...docSnap.data() });
+              });
+              cloudStore.records = list;
+              renderTeacherDashboard();
+            },
+            (err) => {
+              console.warn('Sinkronisasi Dashboard Guru beralih ke mode lokal:', err);
+            }
+          );
+        } catch (err) {
+          // Aman saat dijalankan 100% offline
+        }
+      }
+
+      /* =======================================================================
+         1. KONSTANTA & DATA 20 ISTILAH EKONOMI INTERNASIONAL (KELAS XII FASE F)
+         ======================================================================= */
+      const GRID_SIZE = 17;
+      const POINTS_PER_WORD = 5;
+      const TIME_LIMIT_SECONDS = 25 * 60; // 25 menit hitung mundur
+      const MAX_RESTARTS = 2; // Maksimal 2 kali ulangi permainan per peserta didik
+
+      const STUDENTS_BY_CLASS = {
+        'XII-1': [
+          'Ahmad Juber Hayoto',
+          'Fara Anggraini Leuly',
+          'Gea Gamela Rehena',
+          'Ismail Ilihelu',
+          'Julianti Suailo',
+          'La Bayu Kusuma',
+          'Mahradil Serumena',
+          'Mamang Syedina L. N',
+          'Moh. Fahri Tamatayo',
+          'Moh. Mufti Alif Silawane',
+          'Narmi Tehuayo',
+          'Nasrul Keiya',
+          'Putri Mukmaina Duwila',
+          'Ristia Nur Suailo',
+          'Sehat Yahelissa',
+          'Sintia Falate',
+          'Siti Fatma Keiya'
+        ],
+        'XII-2': [
+          'Ahmad Fahri Kelihu',
+          'Alfian Manuputy',
+          'Basna Yahelissa',
+          'Dinda Sari Ode',
+          'Fitri Kohunussa',
+          'Julkifli Leuly',
+          'Lesnussa Tehuayo',
+          'Kartini Suailo',
+          'M. Yasin Silawane',
+          'Maharani Laitupa',
+          'Mirjan Hayoto',
+          'Nabil Alif Yahelissa',
+          'Najira Ode',
+          'Nilam Mahu',
+          'Sair Huli Hulis',
+          'Siska Sasrianti Rahail',
+          'Wa Ode Sindi',
+          'Widya Kohilay'
+        ]
+      };
+
+      const TERMS = [
+        { id: 1,  display: 'EKSPOR',             clean: 'EKSPOR',             info: 'Kegiatan menjual atau mengirim barang dan jasa dari dalam negeri ke luar negeri.' },
+        { id: 2,  display: 'IMPOR',              clean: 'IMPOR',              info: 'Kegiatan membeli atau memasukkan barang dan jasa dari luar negeri ke dalam negeri.' },
+        { id: 3,  display: 'PERDAGANGAN',        clean: 'PERDAGANGAN',        info: 'Proses pertukaran barang dan jasa atas dasar kesepakatan bersama untuk memperoleh keuntungan.' },
+        { id: 4,  display: 'INTERNASIONAL',      clean: 'INTERNASIONAL',      info: 'Melibatkan dua negara atau lebih dalam interaksi ekonomi, politik, maupun kerja sama.' },
+        { id: 5,  display: 'DEVISA',             clean: 'DEVISA',             info: 'Alat pembayaran luar negeri yang diterima secara internasional, seperti valuta asing dan emas.' },
+        { id: 6,  display: 'KURS',               clean: 'KURS',               info: 'Nilai tukar mata uang suatu negara terhadap mata uang negara lain.' },
+        { id: 7,  display: 'VALUTA',             clean: 'VALUTA',             info: 'Mata uang asing yang digunakan sebagai alat pembayaran dalam transaksi internasional.' },
+        { id: 8,  display: 'DOLAR',              clean: 'DOLAR',              info: 'Salah satu mata uang utama dunia (USD) yang paling luas digunakan dalam perdagangan global.' },
+        { id: 9,  display: 'NERACA PEMBAYARAN',  clean: 'NERACAPEMBAYARAN',   info: 'Catatan sistematis seluruh transaksi ekonomi penduduk suatu negara dengan negara lain dalam periode tertentu.' },
+        { id: 10, display: 'TARIF',              clean: 'TARIF',              info: 'Pajak atau bea masuk yang dikenakan pemerintah atas barang impor untuk melindungi industri domestik.' },
+        { id: 11, display: 'REGIONAL',           clean: 'REGIONAL',           info: 'Kerja sama ekonomi antarnegara yang berada dalam satu kawasan geografis tertentu.' },
+        { id: 12, display: 'KEBIJAKAN PROTEKSI', clean: 'KEBIJAKANPROTEKSI',  info: 'Kebijakan pemerintah untuk melindungi produsen dalam negeri dari persaingan barang impor.' },
+        { id: 13, display: 'TRANSAKSI',          clean: 'TRANSAKSI',          info: 'Aktivitas pertukaran barang, jasa, atau modal yang menimbulkan pencatatan nilai ekonomi.' },
+        { id: 14, display: 'ORGANISASI',         clean: 'ORGANISASI',         info: 'Lembaga kerja sama internasional seperti WTO, IMF, dan Bank Dunia yang mengatur tata ekonomi global.' },
+        { id: 15, display: 'ASEAN',              clean: 'ASEAN',              info: 'Perhimpunan bangsa-bangsa Asia Tenggara yang membangun kerja sama ekonomi kawasan (termasuk MEA).' },
+        { id: 16, display: 'EKONOMI',            clean: 'EKONOMI',            info: 'Ilmu yang mempelajari cara manusia dan negara mengelola sumber daya terbatas untuk memenuhi kebutuhan.' },
+        { id: 17, display: 'BILATERAL',          clean: 'BILATERAL',          info: 'Kerja sama ekonomi atau perdagangan yang dilakukan secara langsung antara dua negara.' },
+        { id: 18, display: 'INVESTASI',          clean: 'INVESTASI',          info: 'Penanaman modal baik dalam negeri maupun asing (PMA) untuk memperoleh keuntungan di masa depan.' },
+        { id: 19, display: 'DUMPING',            clean: 'DUMPING',            info: 'Politik dagang menjual barang di luar negeri lebih murah dibandingkan harga di dalam negeri.' },
+        { id: 20, display: 'MULTILATERAL',       clean: 'MULTILATERAL',       info: 'Kerja sama ekonomi yang melibatkan banyak negara tanpa dibatasi wilayah kawasan tertentu.' }
+      ];
+
+      // 4 Arah resmi: Mendatar (→), Menurun (↓), Diagonal (↘), Diagonal (↙)
+      const ALLOWED_DIRECTIONS = [
+        { dr: 0, dc: 1,  symbol: '→' },
+        { dr: 1, dc: 0,  symbol: '↓' },
+        { dr: 1, dc: 1,  symbol: '↘' },
+        { dr: 1, dc: -1, symbol: '↙' }
+      ];
+
+      /* =======================================================================
+         2. STATE PERMAINAN & REFERENSI DOM
+         ======================================================================= */
+      const restartTracker = new Map();
+      const completedCertificates = new Map();
+
+      const state = {
+        studentName: '',
+        studentClass: '',
+        grid: [],
+        placements: [],
+        foundIds: new Set(),
+        revealedIds: new Set(),
+        score: 0,
+        remainingSeconds: TIME_LIMIT_SECONDS,
+        timerInterval: null,
+        isTimerPaused: false,
+        isGameFinished: false,
+        soundEnabled: true,
+        restartsRemaining: MAX_RESTARTS,
+        // Interaksi drag & tap
+        isDragging: false,
+        activePointerId: null,
+        dragStart: null,
+        dragCurrent: null,
+        currentCells: [],
+        tapStart: null,
+        // Sertifikat & Pengiriman Nilai
+        certCode: '',
+        certDate: '',
+        certOpenedFrom: 'result',
+        activeCertData: null,
+        completionTimeSeconds: 0,
+        isScoreSent: false,
+        isSendingScore: false,
+        confirmCallback: null
+      };
+
+      const els = {
+        menuView: document.getElementById('menu-view'),
+        gameView: document.getElementById('game-view'),
+        studentClass: document.getElementById('student-class'),
+        studentName: document.getElementById('student-name'),
+        formError: document.getElementById('form-error'),
+        btnStartGame: document.getElementById('btn-start-game'),
+        btnMenuGuide: document.getElementById('btn-menu-guide'),
+        btnMenuCertificate: document.getElementById('btn-menu-certificate'),
+        btnMenuDashboard: document.getElementById('btn-menu-dashboard'),
+
+        displayStudent: document.getElementById('display-student'),
+        btnAudioToggle: document.getElementById('btn-audio-toggle'),
+        iconSoundOn: document.getElementById('icon-sound-on'),
+        iconSoundOff: document.getElementById('icon-sound-off'),
+
+        btnGameGuide: document.getElementById('btn-game-guide'),
+        btnRestartGame: document.getElementById('btn-restart-game'),
+        restartBtnText: document.getElementById('restart-btn-text'),
+        btnFinishEarly: document.getElementById('btn-finish-early'),
+        btnOpenCertificate: document.getElementById('btn-open-certificate'),
+        btnSendScoreBar: document.getElementById('btn-send-score-bar'),
+        sendBarText: document.getElementById('send-bar-text'),
+        btnBackMenu: document.getElementById('btn-back-menu'),
+
+        statFound: document.getElementById('stat-found'),
+        statRemaining: document.getElementById('stat-remaining'),
+        statTimer: document.getElementById('stat-timer'),
+        statScore: document.getElementById('stat-score'),
+        statPercent: document.getElementById('stat-percent'),
+        progressFill: document.getElementById('progress-fill'),
+
+        selectionPreview: document.getElementById('selection-preview'),
+        gridStage: document.getElementById('grid-stage'),
+        wordGrid: document.getElementById('word-grid'),
+        gridOverlay: document.getElementById('grid-overlay'),
+        factText: document.getElementById('fact-text'),
+
+        wordList: document.getElementById('word-list'),
+        wordListBadge: document.getElementById('word-list-badge'),
+        revealSummaryBar: document.getElementById('reveal-summary-bar'),
+        btnShowSummaryAfterReveal: document.getElementById('btn-show-summary-after-reveal'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
+        resultModal: document.getElementById('result-modal'),
+        resultHeadline: document.getElementById('result-headline'),
+        resultSub: document.getElementById('result-sub'),
+        resName: document.getElementById('res-name'),
+        resClass: document.getElementById('res-class'),
+        resFound: document.getElementById('res-found'),
+        resCorrect: document.getElementById('res-correct'),
+        resScore: document.getElementById('res-score'),
+        resTime: document.getElementById('res-time'),
+        resPredikat: document.getElementById('res-predikat'),
+        sendStatusBanner: document.getElementById('send-status-banner'),
+        sendStatusText: document.getElementById('send-status-text'),
+        btnSendScore: document.getElementById('btn-send-score'),
+        sendBtnText: document.getElementById('send-btn-text'),
+        btnViewCertificate: document.getElementById('btn-view-certificate'),
+        btnResultMenu: document.getElementById('btn-result-menu'),
+
+        certificateModal: document.getElementById('certificate-modal'),
+        certName: document.getElementById('cert-name'),
+        certClass: document.getElementById('cert-class'),
+        certPredikat: document.getElementById('cert-predikat'),
+        certDate: document.getElementById('cert-date'),
+        certCode: document.getElementById('cert-code'),
+        certSignStudent: document.getElementById('cert-sign-student'),
+        btnDownloadCert: document.getElementById('btn-download-cert'),
+        btnPrintCert: document.getElementById('btn-print-cert'),
+        btnCertBackResult: document.getElementById('btn-cert-back-result'),
+
+        teacherAuthModal: document.getElementById('teacher-auth-modal'),
+        teacherPasswordInput: document.getElementById('teacher-password-input'),
+        teacherAuthError: document.getElementById('teacher-auth-error'),
+        btnTeacherAuthSubmit: document.getElementById('btn-teacher-auth-submit'),
+
+        teacherModal: document.getElementById('teacher-modal'),
+        kpiTotalStudents: document.getElementById('kpi-total-students'),
+        kpiAvgScore: document.getElementById('kpi-avg-score'),
+        kpiMaxScore: document.getElementById('kpi-max-score'),
+        kpiPassRate: document.getElementById('kpi-pass-rate'),
+        teacherFilterClass: document.getElementById('teacher-filter-class'),
+        teacherSearchInput: document.getElementById('teacher-search-input'),
+        teacherSortSelect: document.getElementById('teacher-sort-select'),
+        teacherTableBody: document.getElementById('teacher-table-body'),
+        btnTeacherExportCsv: document.getElementById('btn-teacher-export-csv'),
+        btnTeacherCopySummary: document.getElementById('btn-teacher-copy-summary'),
+        btnTeacherClearData: document.getElementById('btn-teacher-clear-data'),
+
+        toastContainer: document.getElementById('toast-container'),
+        confettiCanvas: document.getElementById('confetti-canvas')
+      };
+
+      /* =======================================================================
+         3. WEB AUDIO API SOUND ENGINE (100% Offline Tanpa File Eksternal)
+         ======================================================================= */
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          // Abaikan jika browser membatasi Web Audio
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', startTimeOffset = 0, volume = 0.14) {
+        if (!state.soundEnabled) return;
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        try {
+          const now = audioCtx.currentTime + startTimeOffset;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Abaikan error audio
+        }
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.14, 'triangle', 0.00, 0.16); // C5
+        playTone(659.25, 0.16, 'triangle', 0.08, 0.16); // E5
+        playTone(783.99, 0.24, 'triangle', 0.16, 0.18); // G5
+      }
+
+      function playWrongSound() {
+        playTone(220, 0.14, 'sawtooth', 0.00, 0.09);
+        playTone(185, 0.18, 'sawtooth', 0.09, 0.09);
+      }
+
+      function playVictoryFanfare() {
+        playTone(523.25, 0.16, 'triangle', 0.00, 0.18);
+        playTone(659.25, 0.16, 'triangle', 0.12, 0.18);
+        playTone(783.99, 0.16, 'triangle', 0.24, 0.18);
+        playTone(1046.50, 0.45, 'triangle', 0.36, 0.22);
+      }
+
+      /* =======================================================================
+         4. GENERATOR PAPAN 17 x 17 TERVERIFIKASI (4 ARAH RESMI: →, ↓, ↘, ↙)
+         ======================================================================= */
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function canPlaceWord(grid, word, startR, startC, dir) {
+        const len = word.length;
+        const endR = startR + dir.dr * (len - 1);
+        const endC = startC + dir.dc * (len - 1);
+
+        if (endR < 0 || endR >= GRID_SIZE || endC < 0 || endC >= GRID_SIZE) {
+          return false;
+        }
+
+        for (let i = 0; i < len; i++) {
+          const r = startR + dir.dr * i;
+          const c = startC + dir.dc * i;
+          const existing = grid[r][c];
+          if (existing !== '' && existing !== word[i]) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function generateBoard() {
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        // Urutkan dari kata terpanjang agar kata 17 & 16 huruf (KEBIJAKANPROTEKSI, NERACAPEMBAYARAN) selalu muat
+        const sortedTerms = [...TERMS].sort((a, b) => b.clean.length - a.clean.length);
+
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+          const placements = [];
+          let allPlaced = true;
+
+          for (const term of sortedTerms) {
+            const word = term.clean;
+            const candidates = [];
+
+            for (const dir of ALLOWED_DIRECTIONS) {
+              for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                  if (canPlaceWord(grid, word, r, c, dir)) {
+                    candidates.push({ r, c, dir });
+                  }
+                }
+              }
+            }
+
+            if (candidates.length === 0) {
+              allPlaced = false;
+              break;
+            }
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            const cells = [];
+
+            for (let i = 0; i < word.length; i++) {
+              const r = chosen.r + chosen.dir.dr * i;
+              const c = chosen.c + chosen.dir.dc * i;
+              grid[r][c] = word[i];
+              cells.push({ r, c });
+            }
+
+            placements.push({
+              id: term.id,
+              display: term.display,
+              clean: term.clean,
+              info: term.info,
+              dir: chosen.dir,
+              cells
+            });
+          }
+
+          if (allPlaced && placements.length === TERMS.length) {
+            // Isi kotak kosong dengan huruf kapital acak
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid[r][c] === '') {
+                  grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+                }
+              }
+            }
+
+            // Verifikasi akhir seluruh 20 kata terbaca utuh di papan
+            const verified = placements.every((p) =>
+              p.cells.map((pt) => grid[pt.r][pt.c]).join('') === p.clean
+            );
+
+            if (verified) {
+              placements.sort((a, b) => a.id - b.id);
+              state.grid = grid;
+              state.placements = placements;
+              return;
+            }
+          }
+        }
+      }
+
+      /* =======================================================================
+         5. RENDER PAPAN HURUF, GARIS SVG, & DAFTAR 20 KATA
+         ======================================================================= */
+      function renderGrid() {
+        els.wordGrid.innerHTML = '';
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cellEl = document.createElement('div');
+            cellEl.className = 'grid-cell';
+            cellEl.dataset.r = String(r);
+            cellEl.dataset.c = String(c);
+            cellEl.setAttribute('role', 'gridcell');
+            cellEl.textContent = state.grid[r][c];
+            els.wordGrid.appendChild(cellEl);
+          }
+        }
+      }
+
+      function getCellElement(r, c) {
+        return els.wordGrid.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+      }
+
+      function renderWordList() {
+        els.wordList.innerHTML = '';
+        TERMS.forEach((term) => {
+          const li = document.createElement('li');
+          li.className = 'word-item';
+          li.id = `word-item-${term.id}`;
+          li.title = term.display;
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'word-num';
+          numSpan.textContent = String(term.id);
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'word-label';
+          labelSpan.textContent = term.display;
+
+          li.appendChild(numSpan);
+          li.appendChild(labelSpan);
+          els.wordList.appendChild(li);
+        });
+      }
+
+      function renderOverlayLines(activeLineCells = null) {
+        els.gridOverlay.innerHTML = '';
+        const ns = 'http://www.w3.org/2000/svg';
+
+        const createSvgLine = (cells, className, strokeWidth = 72) => {
+          if (!cells || cells.length === 0) return;
+          const first = cells[0];
+          const last = cells[cells.length - 1];
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', String(first.c * 100 + 50));
+          line.setAttribute('y1', String(first.r * 100 + 50));
+          line.setAttribute('x2', String(last.c * 100 + 50));
+          line.setAttribute('y2', String(last.r * 100 + 50));
+          line.setAttribute('stroke-width', String(strokeWidth));
+          line.setAttribute('class', className);
+          els.gridOverlay.appendChild(line);
+        };
+
+        state.placements.forEach((p) => {
+          if (state.foundIds.has(p.id)) {
+            createSvgLine(p.cells, 'found-stroke', 72);
+          } else if (state.revealedIds.has(p.id)) {
+            createSvgLine(p.cells, 'revealed-stroke', 72);
+          }
+        });
+
+        if (activeLineCells && activeLineCells.length > 0) {
+          createSvgLine(activeLineCells, 'active-stroke', 74);
+        }
+      }
+
+      /* =======================================================================
+         6. LOGIKA SELEKSI GARIS LURUS & EVALUASI JAWABAN OTOMATIS
+         ======================================================================= */
+      function getCellFromPoint(clientX, clientY) {
+        const rect = els.gridStage.getBoundingClientRect();
+        if (
+          clientX < rect.left ||
+          clientX > rect.right ||
+          clientY < rect.top ||
+          clientY > rect.bottom
+        ) {
+          return null;
+        }
+        const cellW = rect.width / GRID_SIZE;
+        const cellH = rect.height / GRID_SIZE;
+        const c = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor((clientX - rect.left) / cellW)));
+        const r = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor((clientY - rect.top) / cellH)));
+        return { r, c };
+      }
+
+      function getSnappedLineCells(start, end) {
+        const dr = end.r - start.r;
+        const dc = end.c - start.c;
+        if (dr === 0 && dc === 0) return [start];
+
+        // Kunci ke garis lurus terdekat (horizontal, vertikal, atau diagonal 45 derajat)
+        const angle = Math.atan2(dr, dc);
+        const octant = Math.round(angle / (Math.PI / 4));
+        const stepR = Math.round(Math.sin(octant * (Math.PI / 4)));
+        const stepC = Math.round(Math.cos(octant * (Math.PI / 4)));
+
+        const steps = Math.max(Math.abs(dr), Math.abs(dc));
+        const cells = [];
+        for (let i = 0; i <= steps; i++) {
+          const r = start.r + stepR * i;
+          const c = start.c + stepC * i;
+          if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) break;
+          cells.push({ r, c });
+        }
+        return cells;
+      }
+
+      function clearTemporarySelection() {
+        state.currentCells.forEach((pt) => {
+          const el = getCellElement(pt.r, pt.c);
+          if (el) el.classList.remove('selected', 'tap-anchor');
+        });
+        state.currentCells = [];
+        renderOverlayLines(null);
+      }
+
+      function applyTemporarySelection(cells, isTapAnchor = false) {
+        clearTemporarySelection();
+        state.currentCells = cells;
+        cells.forEach((pt) => {
+          const el = getCellElement(pt.r, pt.c);
+          if (el) {
+            el.classList.add(isTapAnchor ? 'tap-anchor' : 'selected');
+          }
+        });
+
+        renderOverlayLines(cells);
+
+        const wordPreview = cells.map((pt) => state.grid[pt.r][pt.c]).join('');
+        els.selectionPreview.className = 'selection-preview active';
+        els.selectionPreview.textContent = wordPreview || 'Tarik huruf pertama hingga huruf terakhir';
+      }
+
+      function flashWrongSelection(cells) {
+        playWrongSound();
+        const wordStr = cells.map((pt) => state.grid[pt.r][pt.c]).join('');
+        els.selectionPreview.className = 'selection-preview wrong';
+        els.selectionPreview.textContent = wordStr ? `"${wordStr}" bukan istilah target` : 'Pilihan tidak sesuai';
+
+        cells.forEach((pt) => {
+          const el = getCellElement(pt.r, pt.c);
+          if (el) {
+            el.classList.add('wrong-flash');
+            setTimeout(() => el.classList.remove('wrong-flash'), 380);
+          }
+        });
+
+        setTimeout(() => {
+          if (!state.isDragging && !state.tapStart) {
+            els.selectionPreview.className = 'selection-preview';
+            els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+          }
+        }, 900);
+      }
+
+      function evaluateSelection(cells) {
+        clearTemporarySelection();
+        if (!cells || cells.length < 2 || state.isGameFinished) {
+          els.selectionPreview.className = 'selection-preview';
+          els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+          return;
+        }
+
+        const selectedWord = cells.map((pt) => state.grid[pt.r][pt.c]).join('');
+
+        // Periksa kecocokan dengan 20 kata target pada 4 arah yang diperbolehkan
+        const matched = state.placements.find((p) => {
+          if (state.foundIds.has(p.id)) return false;
+          if (p.clean !== selectedWord || p.cells.length !== cells.length) return false;
+          return p.cells.every((pt, idx) => pt.r === cells[idx].r && pt.c === cells[idx].c);
+        });
+
+        if (!matched) {
+          flashWrongSelection(cells);
+          return;
+        }
+
+        // Jawaban Benar!
+        state.foundIds.add(matched.id);
+        state.score = state.foundIds.size * POINTS_PER_WORD;
+        playCorrectSound();
+
+        matched.cells.forEach((pt) => {
+          const el = getCellElement(pt.r, pt.c);
+          if (el) {
+            el.classList.add('found', 'just-found');
+            setTimeout(() => el.classList.remove('just-found'), 600);
+          }
+        });
+
+        const itemEl = document.getElementById(`word-item-${matched.id}`);
+        if (itemEl) {
+          itemEl.classList.add('found', 'pop-item');
+          setTimeout(() => itemEl.classList.remove('pop-item'), 550);
+        }
+
+        renderOverlayLines(null);
+        updateStatsUI();
+
+        els.selectionPreview.className = 'selection-preview correct';
+        els.selectionPreview.textContent = `BENAR! +5 POIN (${matched.display})`;
+        els.factText.innerHTML = `<strong>${matched.display}:</strong> ${matched.info}`;
+        showToast(`Benar! "${matched.display}" ditemukan (+5 poin)`);
+
+        setTimeout(() => {
+          if (!state.isDragging && !state.tapStart) {
+            els.selectionPreview.className = 'selection-preview';
+            els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+          }
+        }, 1200);
+
+        if (state.foundIds.size === TERMS.length) {
+          handleAllWordsFound();
+        }
+      }
+
+      /* =======================================================================
+         7. TIMER 25 MENIT, STATISTIK, & ALUR SELESAI PERMAINAN
+         ======================================================================= */
+      function formatTime(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(safe / 60);
+        const secs = safe % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function updateStatsUI() {
+        const foundCount = state.foundIds.size;
+        const totalCount = TERMS.length;
+        const remainingCount = totalCount - foundCount;
+        const pct = Math.round((foundCount / totalCount) * 100);
+
+        els.statFound.textContent = String(foundCount);
+        els.statRemaining.textContent = String(remainingCount);
+        els.statScore.textContent = String(state.score);
+        els.statPercent.textContent = `${pct}%`;
+        els.progressFill.style.width = `${pct}%`;
+        els.wordListBadge.textContent = `${foundCount} / ${totalCount}`;
+
+        els.statTimer.textContent = formatTime(state.remainingSeconds);
+        els.statTimer.classList.remove('orange', 'danger');
+        if (state.remainingSeconds <= 60) {
+          els.statTimer.classList.add('danger');
+        } else if (state.remainingSeconds <= 300) {
+          els.statTimer.classList.add('orange');
+        }
+      }
+
+      function updateRestartButtonUI() {
+        if (state.restartsRemaining > 0) {
+          els.btnRestartGame.disabled = false;
+          els.restartBtnText.textContent = `ULANGI PERMAINAN (${state.restartsRemaining}x)`;
+        } else {
+          els.btnRestartGame.disabled = true;
+          els.restartBtnText.textContent = 'ULANGI HABIS (0x)';
+        }
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerInterval = setInterval(() => {
+          if (state.isTimerPaused || state.isGameFinished) return;
+
+          state.remainingSeconds = Math.max(0, state.remainingSeconds - 1);
+          updateStatsUI();
+
+          if (state.remainingSeconds === 300) {
+            showToast('Perhatian: Sisa waktu tinggal 5 menit!', true);
+          } else if (state.remainingSeconds === 60) {
+            showToast('Peringatan: Sisa waktu tinggal 1 menit!', true);
+          } else if (state.remainingSeconds === 0) {
+            handleTimeUp();
+          }
+        }, 1000);
+      }
+
+      function getPredikat(score) {
+        if (score >= 90) return { label: 'Sangat Baik', cssClass: 'predikat-sb' };
+        if (score >= 80) return { label: 'Baik', cssClass: 'predikat-b' };
+        if (score >= 70) return { label: 'Cukup', cssClass: 'predikat-c' };
+        return { label: 'Perlu Belajar Lagi', cssClass: 'predikat-p' };
+      }
+
+      function revealRemainingAnswersForReview() {
+        state.placements.forEach((p) => {
+          if (!state.foundIds.has(p.id)) {
+            state.revealedIds.add(p.id);
+            p.cells.forEach((pt) => {
+              const el = getCellElement(pt.r, pt.c);
+              if (el) el.classList.add('revealed');
+            });
+            const itemEl = document.getElementById(`word-item-${p.id}`);
+            if (itemEl) itemEl.classList.add('revealed');
+          }
+        });
+        renderOverlayLines(null);
+        if (state.revealedIds.size > 0) {
+          els.revealSummaryBar.style.display = 'block';
+        }
+      }
+
+      function populateResultModal(headlineText, subText) {
+        els.resultHeadline.textContent = headlineText;
+        els.resultSub.textContent = subText;
+        els.resName.textContent = state.studentName;
+        els.resClass.textContent = state.studentClass;
+        els.resFound.textContent = `${state.foundIds.size} / ${TERMS.length}`;
+        els.resCorrect.textContent = `${state.foundIds.size} Kata`;
+        els.resScore.textContent = String(state.score);
+        els.resTime.textContent = formatTime(state.completionTimeSeconds);
+
+        const pred = getPredikat(state.score);
+        els.resPredikat.textContent = pred.label;
+        els.resPredikat.className = `predikat-badge ${pred.cssClass}`;
+
+        // Reset status tombol kirim nilai untuk sesi hasil baru
+        state.isScoreSent = false;
+        state.isSendingScore = false;
+        els.btnSendScore.disabled = false;
+        els.sendBtnText.textContent = 'KIRIM KE DASHBOARD GURU';
+        els.btnSendScoreBar.style.display = 'inline-flex';
+        els.btnSendScoreBar.disabled = false;
+        els.sendBarText.textContent = 'KIRIM NILAI';
+        els.sendStatusBanner.classList.remove('sent');
+        els.sendStatusText.innerHTML =
+          'Klik tombol <strong>Kirim ke Dashboard Guru</strong> untuk melaporkan hasil nilaimu.';
+      }
+
+      function finalizeGameState(headlineText, subText, withCelebration = false) {
+        stopTimer();
+        state.isGameFinished = true;
+        state.isDragging = false;
+        state.tapStart = null;
+        clearTemporarySelection();
+
+        state.completionTimeSeconds = TIME_LIMIT_SECONDS - state.remainingSeconds;
+        els.btnFinishEarly.style.display = 'none';
+        els.btnOpenCertificate.style.display = 'inline-flex';
+
+        prepareCertificateData();
+        populateResultModal(headlineText, subText);
+
+        if (withCelebration) {
+          playVictoryFanfare();
+          launchConfetti();
+        }
+
+        openModal('result-modal');
+      }
+
+      function handleAllWordsFound() {
+        finalizeGameState(
+          'SELAMAT! KAMU BERHASIL MENYELESAIKAN WORD SEARCH EKONOMI INTERNASIONAL!',
+          'Luar biasa! Seluruh 20 istilah Ekonomi Internasional berhasil ditemukan.',
+          true
+        );
+      }
+
+      function finishGameEarly() {
+        revealRemainingAnswersForReview();
+        finalizeGameState(
+          'PERMAINAN SELESAI! HASIL BELAJARMU TELAH DICATAT',
+          `Kamu menyelesaikan permainan sebelum waktu habis (${state.foundIds.size} dari ${TERMS.length} istilah ditemukan).`,
+          state.score >= 70
+        );
+      }
+
+      function handleTimeUp() {
+        revealRemainingAnswersForReview();
+        finalizeGameState(
+          'WAKTU 25 MENIT TELAH HABIS!',
+          `Permainan berakhir otomatis. Kamu berhasil menemukan ${state.foundIds.size} dari ${TERMS.length} istilah.`,
+          false
+        );
+      }
+
+      function startNewGame(isRestart = false) {
+        const studentKey = `${state.studentClass}__${state.studentName}`;
+        let remainingRestarts = restartTracker.has(studentKey)
+          ? restartTracker.get(studentKey)
+          : MAX_RESTARTS;
+
+        if (isRestart) {
+          if (remainingRestarts <= 0) {
+            showToast('Kesempatan Ulangi Permainan (2x) sudah habis!', true);
+            return;
+          }
+          remainingRestarts -= 1;
+          restartTracker.set(studentKey, remainingRestarts);
+        } else if (!restartTracker.has(studentKey)) {
+          restartTracker.set(studentKey, MAX_RESTARTS);
+        }
+
+        stopTimer();
+        state.restartsRemaining = remainingRestarts;
+        state.foundIds.clear();
+        state.revealedIds.clear();
+        state.score = 0;
+        state.remainingSeconds = TIME_LIMIT_SECONDS;
+        state.isTimerPaused = false;
+        state.isGameFinished = false;
+        state.isDragging = false;
+        state.activePointerId = null;
+        state.dragStart = null;
+        state.dragCurrent = null;
+        state.currentCells = [];
+        state.tapStart = null;
+        state.isScoreSent = false;
+        state.isSendingScore = false;
+
+        els.displayStudent.textContent = `${state.studentName} • ${state.studentClass}`;
+        els.btnFinishEarly.style.display = 'inline-flex';
+        els.btnOpenCertificate.style.display = 'none';
+        els.btnSendScoreBar.style.display = 'none';
+        els.revealSummaryBar.style.display = 'none';
+        els.selectionPreview.className = 'selection-preview';
+        els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+        els.factText.innerHTML =
+          'Pilih huruf pertama lalu geser kursor/jari ke huruf terakhir pada arah <strong>→, ↓, ↘, atau ↙</strong>. Setiap kata benar bernilai <strong>5 poin</strong>!';
+
+        generateBoard();
+        renderGrid();
+        renderWordList();
+        renderOverlayLines(null);
+        updateStatsUI();
+        updateRestartButtonUI();
+
+        els.menuView.classList.remove('active');
+        els.gameView.classList.add('active');
+
+        startTimer();
+        if (isRestart) {
+          showToast(`Papan diacak ulang! Sisa kesempatan ulangi: ${state.restartsRemaining}x`);
+        }
+      }
+
+      /* =======================================================================
+         8. SERTIFIKAT PENGHARGAAN & EKSPOR PNG OFFLINE
+         ======================================================================= */
+      function prepareCertificateData() {
+        const now = new Date();
+        const months = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const certDate = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+        const randNum = String(Math.floor(1000 + Math.random() * 9000));
+        const certCode = `EKO-${state.studentClass.replace('-', '')}-${now.getFullYear()}-${randNum}`;
+        const pred = getPredikat(state.score);
+
+        state.certDate = certDate;
+        state.certCode = certCode;
+
+        const certSnapshot = {
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          predikat: pred.label,
+          certDate,
+          certCode
+        };
+
+        const studentKey = `${state.studentClass}__${state.studentName}`;
+        completedCertificates.set(studentKey, certSnapshot);
+        applyCertificateSnapshot(certSnapshot);
+        updateMenuCertificateButton();
+      }
+
+      function applyCertificateSnapshot(certData) {
+        if (!certData) return;
+        state.activeCertData = certData;
+        els.certName.textContent = certData.studentName;
+        els.certClass.textContent = certData.studentClass;
+        els.certPredikat.textContent = certData.predikat;
+        els.certDate.textContent = certData.certDate;
+        els.certCode.textContent = `ID: ${certData.certCode}`;
+        els.certSignStudent.textContent = certData.studentName;
+      }
+
+      function updateMenuCertificateButton() {
+        const cls = (els.studentClass.value || '').trim();
+        const name = (els.studentName.value || '').trim();
+        const key = cls && name ? `${cls}__${name}` : '';
+
+        if ((key && completedCertificates.has(key)) || completedCertificates.size > 0) {
+          els.btnMenuCertificate.style.display = 'inline-flex';
+        } else {
+          els.btnMenuCertificate.style.display = 'none';
+        }
+      }
+
+      function openCertificateModal(source = 'result', customCertData = null) {
+        state.certOpenedFrom = source;
+        if (customCertData) {
+          applyCertificateSnapshot(customCertData);
+        } else if (state.activeCertData) {
+          applyCertificateSnapshot(state.activeCertData);
+        }
+
+        if (source === 'result') {
+          closeModal('result-modal');
+        }
+        openModal('certificate-modal');
+      }
+
+      function downloadCertificatePNG() {
+        const cert = state.activeCertData;
+        if (!cert) {
+          showToast('Data sertifikat belum tersedia.', true);
+          return;
+        }
+
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1400;
+          canvas.height = 960;
+          const ctx = canvas.getContext('2d');
+
+          // Latar belakang gradasi lembut
+          const bgGrad = ctx.createLinearGradient(0, 0, 1400, 960);
+          bgGrad.addColorStop(0, '#ffffff');
+          bgGrad.addColorStop(0.55, '#f8fbff');
+          bgGrad.addColorStop(1, '#fefce8');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, 1400, 960);
+
+          // Bingkai luar biru tua & bingkai dalam emas
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 18;
+          ctx.strokeRect(24, 24, 1352, 912);
+
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 5;
+          ctx.strokeRect(48, 48, 1304, 864);
+
+          // Badge atas
+          ctx.fillStyle = '#0f2c59';
+          ctx.beginPath();
+          ctx.roundRect(410, 84, 580, 44, 22);
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde047';
+          ctx.font = '800 17px Inter, Segoe UI, sans-serif';
+          ctx.fillText('EKONOMI KELAS XII SMA • FASE F • KURIKULUM MERDEKA', 700, 112);
+
+          // Judul Sertifikat
+          ctx.fillStyle = '#081c3a';
+          ctx.font = '900 50px Inter, Segoe UI, sans-serif';
+          ctx.fillText('SERTIFIKAT PENGHARGAAN', 700, 198);
+
+          ctx.fillStyle = '#1d55ad';
+          ctx.font = '800 21px Inter, Segoe UI, sans-serif';
+          ctx.fillText('WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL', 700, 238);
+
+          // Garis pemisah emas
+          const divGrad = ctx.createLinearGradient(540, 0, 860, 0);
+          divGrad.addColorStop(0, '#164082');
+          divGrad.addColorStop(0.5, '#facc15');
+          divGrad.addColorStop(1, '#164082');
+          ctx.fillStyle = divGrad;
+          ctx.fillRect(540, 262, 320, 6);
+
+          // Penerima
+          ctx.fillStyle = '#475569';
+          ctx.font = '700 21px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Diberikan dengan bangga kepada:', 700, 316);
+
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = '900 46px Inter, Segoe UI, sans-serif';
+          ctx.fillText(cert.studentName, 700, 378);
+
+          ctx.strokeStyle = '#eab308';
+          ctx.setLineDash([10, 8]);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(430, 396);
+          ctx.lineTo(970, 396);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#1d55ad';
+          ctx.font = '800 24px Inter, Segoe UI, sans-serif';
+          ctx.fillText(`Kelas ${cert.studentClass}`, 700, 438);
+
+          // Deskripsi
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 21px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Telah berhasil menyelesaikan tantangan pembelajaran interaktif Word Search Challenge', 700, 490);
+          ctx.fillText('pada materi Ekonomi Internasional dengan capaian hasil sebagai berikut:', 700, 522);
+
+          // Kotak Predikat di Tengah Sertifikat
+          const boxW = 360;
+          const startX = 700 - boxW / 2;
+          const boxY = 562;
+          const boxH = 112;
+
+          ctx.fillStyle = '#fef9c3';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(startX, boxY, boxW, boxH, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '800 17px Inter, Segoe UI, sans-serif';
+          ctx.fillText('PREDIKAT', 700, boxY + 38);
+
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = '900 30px Inter, Segoe UI, sans-serif';
+          ctx.fillText(cert.predikat, 700, boxY + 84);
+
+          // Bagian Tanda Tangan & Stempel
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 18px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Tanggal Penyelesaian', 310, 745);
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = 'bold 20px Inter, Segoe UI, sans-serif';
+          ctx.fillText(cert.certDate, 310, 775);
+
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(190, 845);
+          ctx.lineTo(430, 845);
+          ctx.stroke();
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 18px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Guru Mata Pelajaran Ekonomi', 310, 875);
+
+          // Stempel Emas Tengah
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(700, 795, 52, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#081c3a';
+          ctx.font = '900 20px Inter, Segoe UI, sans-serif';
+          ctx.fillText('★ LULUS ★', 700, 802);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 15px Inter, Segoe UI, sans-serif';
+          ctx.fillText(`ID: ${cert.certCode}`, 700, 875);
+
+          // Kanan: Peserta Didik
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 18px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Peserta Didik', 1090, 745);
+
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(970, 845);
+          ctx.lineTo(1210, 845);
+          ctx.stroke();
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = 'bold 19px Inter, Segoe UI, sans-serif';
+          ctx.fillText(cert.studentName, 1090, 875);
+
+          const safeFileName = `Sertifikat_Ekonomi_${cert.studentClass}_${cert.studentName.replace(/[^a-zA-Z0-9]/g, '_')}.png`;
+          const link = document.createElement('a');
+          link.download = safeFileName;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          showToast('Sertifikat PNG berhasil diunduh!');
+        } catch (err) {
+          showToast('Gagal mengunduh PNG. Gunakan tombol Cetak Sertifikat.', true);
+        }
+      }
+
+      /* =======================================================================
+         9. KIRIM NILAI KE DASHBOARD GURU & REKAP KELAS
+         ======================================================================= */
+      function getMergedDashboardRecords() {
+        const map = new Map();
+        cloudStore.sessionFallback.forEach((rec) => {
+          if (rec && rec.id) map.set(rec.id, rec);
+        });
+        cloudStore.records.forEach((rec) => {
+          if (rec && rec.id) map.set(rec.id, rec);
+        });
+        return Array.from(map.values());
+      }
+
+      async function sendScoreToTeacherDashboard() {
+        if (!state.isGameFinished) {
+          showToast('Selesaikan permainan terlebih dahulu sebelum mengirim nilai.', true);
+          return;
+        }
+        if (state.isSendingScore) return;
+        if (state.isScoreSent) {
+          showToast('Hasil nilai sudah terkirim ke Dashboard Guru.');
+          return;
+        }
+
+        state.isSendingScore = true;
+        els.btnSendScore.disabled = true;
+        els.sendBtnText.textContent = 'MENGIRIM NILAI...';
+        els.btnSendScoreBar.disabled = true;
+        els.sendBarText.textContent = 'MENGIRIM...';
+
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const submittedAt = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const predikat = getPredikat(state.score);
+        const docId = `${state.studentClass}__${state.studentName}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        const record = {
+          id: docId,
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          foundCount: state.foundIds.size,
+          totalWords: TERMS.length,
+          score: state.score,
+          timeSeconds: state.completionTimeSeconds,
+          timeFormatted: formatTime(state.completionTimeSeconds),
+          predikat: predikat.label,
+          certCode: state.certCode || '-',
+          submittedAt,
+          timestamp: Date.now()
+        };
+
+        // Simpan ke localStorage sebagai cadangan offline yang andal
+        const updatedLocal = cloudStore.sessionFallback.filter((r) => r.id !== docId);
+        updatedLocal.push(record);
+        cloudStore.sessionFallback = updatedLocal;
+        saveLocalRecords(updatedLocal);
+
+        // Sinkronisasi ke Firestore jika tersedia
+        try {
+          if (cloudStore.collectionRef && cloudStore.docFn && cloudStore.setDocFn && cloudStore.user) {
+            const ref = cloudStore.docFn(cloudStore.collectionRef, docId);
+            await cloudStore.setDocFn(ref, record);
+          }
+        } catch (err) {
+          console.warn('Tersimpan di penyimpanan lokal Dashboard Guru:', err);
+        }
+
+        state.isSendingScore = false;
+        state.isScoreSent = true;
+
+        els.btnSendScore.disabled = true;
+        els.sendBtnText.textContent = 'TERKIRIM KE DASHBOARD GURU';
+        els.btnSendScoreBar.disabled = true;
+        els.sendBarText.textContent = 'TERKIRIM';
+        els.sendStatusBanner.classList.add('sent');
+        els.sendStatusText.innerHTML =
+          `<strong>Berhasil Terkirim!</strong> Hasil nilai <strong>${state.studentName} (${state.studentClass})</strong> telah masuk ke Dashboard Guru.`;
+
+        renderTeacherDashboard();
+        playCorrectSound();
+        showToast('Hasil nilai berhasil dikirim ke Dashboard Guru!');
+      }
+
+      function getFilteredSortedRecords() {
+        const classFilter = els.teacherFilterClass.value;
+        const query = (els.teacherSearchInput.value || '').trim().toLowerCase();
+        const sortBy = els.teacherSortSelect.value;
+
+        let list = getMergedDashboardRecords();
+
+        if (classFilter !== 'ALL') {
+          list = list.filter((item) => item.studentClass === classFilter);
+        }
+        if (query) {
+          list = list.filter((item) =>
+            (item.studentName || '').toLowerCase().includes(query)
+          );
+        }
+
+        if (sortBy === 'highest') {
+          list.sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds));
+        } else if (sortBy === 'name') {
+          list.sort((a, b) => (a.studentName || '').localeCompare(b.studentName || '', 'id'));
+        } else {
+          list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        return list;
+      }
+
+      function renderTeacherDashboard() {
+        const list = getFilteredSortedRecords();
+
+        // Hitung KPI
+        const total = list.length;
+        const avg = total > 0 ? Math.round((list.reduce((sum, r) => sum + (r.score || 0), 0) / total) * 10) / 10 : 0;
+        const maxScore = total > 0 ? Math.max(...list.map((r) => r.score || 0)) : 0;
+        const passed = list.filter((r) => (r.score || 0) >= 70).length;
+        const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+        els.kpiTotalStudents.textContent = String(total);
+        els.kpiAvgScore.textContent = String(avg);
+        els.kpiMaxScore.textContent = String(maxScore);
+        els.kpiPassRate.textContent = `${passRate}%`;
+
+        els.teacherTableBody.innerHTML = '';
+
+        if (total === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 8;
+          td.className = 'empty-dashboard-state';
+          td.textContent = 'Belum ada hasil nilai yang sesuai filter pada Dashboard Guru.';
+          tr.appendChild(td);
+          els.teacherTableBody.appendChild(tr);
+          return;
+        }
+
+        list.forEach((rec, idx) => {
+          const tr = document.createElement('tr');
+          const pred = getPredikat(rec.score || 0);
+
+          const cells = [
+            String(idx + 1),
+            rec.studentName || '-',
+            rec.studentClass || '-',
+            `${rec.foundCount ?? 0} / ${rec.totalWords ?? 20}`,
+            String(rec.score ?? 0),
+            rec.timeFormatted || '00:00',
+            pred.label,
+            rec.submittedAt || '-'
+          ];
+
+          cells.forEach((val, cIdx) => {
+            const td = document.createElement('td');
+            if (cIdx === 1) {
+              td.style.fontWeight = '800';
+              td.style.color = 'var(--blue-900)';
+              td.textContent = val;
+            } else if (cIdx === 4) {
+              td.style.fontWeight = '900';
+              td.style.color = (rec.score || 0) >= 70 ? 'var(--green-700)' : 'var(--red-600)';
+              td.textContent = val;
+            } else if (cIdx === 6) {
+              const badge = document.createElement('span');
+              badge.className = `badge-predikat-sm ${pred.cssClass}`;
+              badge.textContent = val;
+              td.appendChild(badge);
+            } else {
+              td.textContent = val;
+            }
+            tr.appendChild(td);
+          });
+
+          els.teacherTableBody.appendChild(tr);
+        });
+      }
+
+      function exportTeacherCSV() {
+        const list = getFilteredSortedRecords();
+        if (list.length === 0) {
+          showToast('Belum ada data nilai untuk diunduh.', true);
+          return;
+        }
+
+        const headers = ['No', 'Nama Peserta Didik', 'Kelas', 'Kata Ditemukan', 'Nilai', 'Waktu', 'Predikat', 'Waktu Kirim'];
+        const rows = list.map((rec, i) => [
+          i + 1,
+          `"${(rec.studentName || '').replace(/"/g, '""')}"`,
+          `"${rec.studentClass || ''}"`,
+          `"${rec.foundCount ?? 0}/${rec.totalWords ?? 20}"`,
+          rec.score ?? 0,
+          `"${rec.timeFormatted || '00:00'}"`,
+          `"${rec.predikat || ''}"`,
+          `"${rec.submittedAt || ''}"`
+        ]);
+
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Rekap_Nilai_WordSearch_Ekonomi_${els.teacherFilterClass.value}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('File CSV rekap nilai berhasil diunduh!');
+      }
+
+      function copyTeacherSummary() {
+        const list = getFilteredSortedRecords();
+        if (list.length === 0) {
+          showToast('Belum ada data nilai untuk disalin.', true);
+          return;
+        }
+
+        const lines = [
+          'REKAP NILAI WORD SEARCH – EKONOMI INTERNASIONAL (KELAS XII)',
+          '===========================================================',
+          ...list.map(
+            (r, i) =>
+              `${i + 1}. ${r.studentName} (${r.studentClass}) | Ditemukan: ${r.foundCount}/20 | Nilai: ${r.score} | Waktu: ${r.timeFormatted} | ${r.predikat}`
+          )
+        ];
+
+        const text = lines.join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Rekap nilai berhasil disalin ke clipboard!');
+        } catch (e) {
+          showToast('Gagal menyalin rekap nilai.', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function clearTeacherRecords() {
+        openConfirm(
+          'Reset Data Dashboard Guru',
+          'Apakah Anda yakin ingin menghapus seluruh rekap nilai pada Dashboard Guru?',
+          async () => {
+            const currentRecords = getMergedDashboardRecords();
+            cloudStore.sessionFallback = [];
+            cloudStore.records = [];
+            saveLocalRecords([]);
+
+            try {
+              if (cloudStore.collectionRef && cloudStore.docFn && cloudStore.deleteDocFn && cloudStore.user) {
+                for (const rec of currentRecords) {
+                  if (rec && rec.id) {
+                    const ref = cloudStore.docFn(cloudStore.collectionRef, rec.id);
+                    await cloudStore.deleteDocFn(ref);
+                  }
+                }
+              }
+            } catch (err) {
+              // Abaikan jika offline
+            }
+
+            renderTeacherDashboard();
+            showToast('Seluruh rekap Dashboard Guru telah direset.');
+          }
+        );
+      }
+
+      /* =======================================================================
+         10. MODAL, TOAST, CONFETTI, & PENGIKAT EVENT (EVENT LISTENERS)
+         ======================================================================= */
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add('open');
+        if (['guide-modal', 'confirm-modal'].includes(id)) {
+          state.isTimerPaused = true;
+        }
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.remove('open');
+        const anyPauseModalOpen = ['guide-modal', 'confirm-modal'].some((mId) =>
+          document.getElementById(mId)?.classList.contains('open')
+        );
+        if (!anyPauseModalOpen) {
+          state.isTimerPaused = false;
+        }
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        state.confirmCallback = onConfirm;
+        openModal('confirm-modal');
+      }
+
+      function showToast(message, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = isError ? 'toast error' : 'toast';
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 2200);
+      }
+
+      function launchConfetti() {
+        const canvas = els.confettiCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#facc15', '#2563eb', '#22c55e', '#ffffff', '#f97316'];
+        const pieces = Array.from({ length: 120 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14
+        }));
+
+        let frames = 0;
+        function animateConfetti() {
+          frames++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+
+          if (frames < 170) {
+            requestAnimationFrame(animateConfetti);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(animateConfetti);
+      }
+
+      function populateStudentDropdown(selectedClass) {
+        els.studentName.innerHTML = '';
+        const list = STUDENTS_BY_CLASS[selectedClass];
+
+        if (!list) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '-- Pilih Kelas Terlebih Dahulu --';
+          els.studentName.appendChild(opt);
+          els.studentName.disabled = true;
+          return;
+        }
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = `-- Pilih Nama Peserta Didik (${selectedClass}) --`;
+        els.studentName.appendChild(defaultOpt);
+
+        list.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          els.studentName.appendChild(opt);
+        });
+        els.studentName.disabled = false;
+      }
+
+      function verifyTeacherPassword() {
+        const entered = (els.teacherPasswordInput.value || '').trim();
+        if (entered === '1234') {
+          els.teacherAuthError.style.display = 'none';
+          els.teacherPasswordInput.value = '';
+          closeModal('teacher-auth-modal');
+          renderTeacherDashboard();
+          openModal('teacher-modal');
+        } else {
+          els.teacherAuthError.style.display = 'block';
+          playWrongSound();
+          els.teacherPasswordInput.focus();
+          els.teacherPasswordInput.select();
+        }
+      }
+
+      function bindPointerEvents() {
+        els.gridStage.addEventListener('pointerdown', (e) => {
+          if (state.isGameFinished) return;
+          const cell = getCellFromPoint(e.clientX, e.clientY);
+          if (!cell) return;
+
+          e.preventDefault();
+          ensureAudioContext();
+
+          // Dukungan mode Tap-to-Tap (ketuk huruf pertama lalu ketuk huruf terakhir)
+          if (state.tapStart && (state.tapStart.r !== cell.r || state.tapStart.c !== cell.c)) {
+            const lineCells = getSnappedLineCells(state.tapStart, cell);
+            state.tapStart = null;
+            evaluateSelection(lineCells);
+            return;
+          }
+
+          state.isDragging = true;
+          state.activePointerId = e.pointerId;
+          state.dragStart = cell;
+          state.dragCurrent = cell;
+
+          if (els.gridStage.setPointerCapture) {
+            try {
+              els.gridStage.setPointerCapture(e.pointerId);
+            } catch (err) {
+              // Abaikan
+            }
+          }
+
+          applyTemporarySelection([cell], false);
+        });
+
+        els.gridStage.addEventListener('pointermove', (e) => {
+          if (!state.isDragging || e.pointerId !== state.activePointerId) return;
+          const cell = getCellFromPoint(e.clientX, e.clientY);
+          if (!cell) return;
+
+          if (!state.dragCurrent || state.dragCurrent.r !== cell.r || state.dragCurrent.c !== cell.c) {
+            state.dragCurrent = cell;
+            const lineCells = getSnappedLineCells(state.dragStart, cell);
+            applyTemporarySelection(lineCells, false);
+          }
+        });
+
+        const endPointerGesture = (e) => {
+          if (!state.isDragging || e.pointerId !== state.activePointerId) return;
+          state.isDragging = false;
+          state.activePointerId = null;
+
+          const start = state.dragStart;
+          const end = state.dragCurrent || start;
+          state.dragStart = null;
+          state.dragCurrent = null;
+
+          if (!start) return;
+
+          // Jika hanya mengetuk 1 kotak, aktifkan jangkar ketuk pertama (tap-anchor)
+          if (start.r === end.r && start.c === end.c) {
+            if (state.tapStart && state.tapStart.r === start.r && state.tapStart.c === start.c) {
+              state.tapStart = null;
+              clearTemporarySelection();
+              els.selectionPreview.className = 'selection-preview';
+              els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+            } else {
+              state.tapStart = start;
+              applyTemporarySelection([start], true);
+              els.selectionPreview.textContent = `Huruf awal (${state.grid[start.r][start.c]}) dipilih – ketuk huruf terakhir`;
+            }
+            return;
+          }
+
+          state.tapStart = null;
+          const lineCells = getSnappedLineCells(start, end);
+          evaluateSelection(lineCells);
+        };
+
+        els.gridStage.addEventListener('pointerup', endPointerGesture);
+        els.gridStage.addEventListener('pointercancel', endPointerGesture);
+      }
+
+      function bindEvents() {
+        // Dropdown Kelas -> Nama Peserta Didik Dinamis
+        els.studentClass.addEventListener('change', () => {
+          els.formError.style.display = 'none';
+          populateStudentDropdown(els.studentClass.value);
+          updateMenuCertificateButton();
+        });
+
+        els.studentName.addEventListener('change', () => {
+          els.formError.style.display = 'none';
+          updateMenuCertificateButton();
+        });
+
+        // Tombol Mulai Permainan
+        els.btnStartGame.addEventListener('click', () => {
+          const selectedClass = (els.studentClass.value || '').trim();
+          const selectedName = (els.studentName.value || '').trim();
+
+          if (!selectedClass || !selectedName) {
+            els.formError.style.display = 'block';
+            playWrongSound();
+            return;
+          }
+
+          els.formError.style.display = 'none';
+          state.studentClass = selectedClass;
+          state.studentName = selectedName;
+          ensureAudioContext();
+          startNewGame(false);
+        });
+
+        // Tombol Petunjuk (Menu Utama & Halaman Permainan)
+        els.btnMenuGuide.addEventListener('click', () => openModal('guide-modal'));
+        els.btnGameGuide.addEventListener('click', () => openModal('guide-modal'));
+
+        // Tombol Menu Sertifikat di Halaman Utama (Aktif setelah permainan selesai)
+        els.btnMenuCertificate.addEventListener('click', () => {
+          const cls = (els.studentClass.value || '').trim();
+          const name = (els.studentName.value || '').trim();
+          const selectedKey = cls && name ? `${cls}__${name}` : '';
+
+          if (selectedKey && completedCertificates.has(selectedKey)) {
+            openCertificateModal('menu', completedCertificates.get(selectedKey));
+            return;
+          }
+          if (state.activeCertData) {
+            openCertificateModal('menu', state.activeCertData);
+            return;
+          }
+          const latestCert = Array.from(completedCertificates.values()).pop();
+          if (latestCert) {
+            openCertificateModal('menu', latestCert);
+            return;
+          }
+          showToast('Selesaikan permainan terlebih dahulu untuk membuka sertifikat.', true);
+        });
+
+        // Tombol Dashboard Guru (Dilindungi Sandi Guru: 1234)
+        els.btnMenuDashboard.addEventListener('click', () => {
+          els.teacherAuthError.style.display = 'none';
+          els.teacherPasswordInput.value = '';
+          openModal('teacher-auth-modal');
+          setTimeout(() => els.teacherPasswordInput.focus(), 80);
+        });
+
+        els.btnTeacherAuthSubmit.addEventListener('click', verifyTeacherPassword);
+        els.teacherPasswordInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            verifyTeacherPassword();
+          }
+        });
+
+        // Tombol Ulangi Permainan (Maksimal 2x)
+        els.btnRestartGame.addEventListener('click', () => {
+          if (state.restartsRemaining <= 0) {
+            showToast('Kesempatan Ulangi Permainan (2x) sudah habis!', true);
+            return;
+          }
+          openConfirm(
+            'Ulangi Permainan?',
+            `Papan 17 × 17 akan diacak ulang dan waktu direset ke 25:00. Sisa kesempatan ulangi Anda: ${state.restartsRemaining} kali. Lanjutkan?`,
+            () => startNewGame(true)
+          );
+        });
+
+        // Tombol Selesai Sebelum Waktu Habis
+        els.btnFinishEarly.addEventListener('click', () => {
+          if (state.isGameFinished) return;
+          openConfirm(
+            'Selesaikan Permainan Sekarang?',
+            `Kamu telah menemukan ${state.foundIds.size} dari ${TERMS.length} istilah (Nilai sementara: ${state.score}, Sisa waktu: ${formatTime(state.remainingSeconds)}). Akhiri permainan dan tampilkan hasil akhir?`,
+            () => finishGameEarly()
+          );
+        });
+
+        // Tombol Kirim Nilai & Sertifikat
+        els.btnSendScore.addEventListener('click', sendScoreToTeacherDashboard);
+        els.btnSendScoreBar.addEventListener('click', sendScoreToTeacherDashboard);
+        els.btnOpenCertificate.addEventListener('click', () => openCertificateModal('game'));
+        els.btnViewCertificate.addEventListener('click', () => openCertificateModal('result'));
+        els.btnDownloadCert.addEventListener('click', downloadCertificatePNG);
+        els.btnPrintCert.addEventListener('click', () => window.print());
+        els.btnCertBackResult.addEventListener('click', () => {
+          closeModal('certificate-modal');
+          if (state.certOpenedFrom === 'result') {
+            openModal('result-modal');
+          }
+        });
+
+        // Tombol Kembali ke Menu
+        els.btnBackMenu.addEventListener('click', () => {
+          if (state.isGameFinished) {
+            stopTimer();
+            els.gameView.classList.remove('active');
+            els.menuView.classList.add('active');
+            updateMenuCertificateButton();
+            return;
+          }
+          openConfirm(
+            'Kembali ke Menu Utama?',
+            'Progres permainan yang sedang berlangsung belum selesai dan akan dihentikan. Yakin ingin kembali ke menu utama?',
+            () => {
+              stopTimer();
+              els.gameView.classList.remove('active');
+              els.menuView.classList.add('active');
+              updateMenuCertificateButton();
+            }
+          );
+        });
+
+        els.btnResultMenu.addEventListener('click', () => {
+          closeModal('result-modal');
+          stopTimer();
+          els.gameView.classList.remove('active');
+          els.menuView.classList.add('active');
+          updateMenuCertificateButton();
+        });
+
+        els.btnShowSummaryAfterReveal.addEventListener('click', () => {
+          openModal('result-modal');
+        });
+
+        // Konfirmasi Dialog OK
+        els.btnConfirmOk.addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          state.confirmCallback = null;
+          closeModal('confirm-modal');
+          if (typeof cb === 'function') cb();
+        });
+
+        // Toggle Efek Suara
+        els.btnAudioToggle.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          els.iconSoundOn.style.display = state.soundEnabled ? 'inline' : 'none';
+          els.iconSoundOff.style.display = state.soundEnabled ? 'none' : 'inline';
+          showToast(state.soundEnabled ? 'Efek suara diaktifkan' : 'Efek suara dimatikan');
+        });
+
+        // Filter & Aksi Dashboard Guru
+        els.teacherFilterClass.addEventListener('change', renderTeacherDashboard);
+        els.teacherSearchInput.addEventListener('input', renderTeacherDashboard);
+        els.teacherSortSelect.addEventListener('change', renderTeacherDashboard);
+        els.btnTeacherExportCsv.addEventListener('click', exportTeacherCSV);
+        els.btnTeacherCopySummary.addEventListener('click', copyTeacherSummary);
+        els.btnTeacherClearData.addEventListener('click', clearTeacherRecords);
+
+        // Tutup Modal via tombol [data-close] atau klik area luar modal
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeModal(btn.getAttribute('data-close'));
+          });
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) {
+              closeModal(backdrop.id);
+            }
+          });
+        });
+
+        bindPointerEvents();
+      }
+
+      /* =======================================================================
+         11. INISIALISASI APLIKASI
+         ======================================================================= */
+      bindEvents();
+      updateMenuCertificateButton();
+      renderTeacherDashboard();
+      await initCloudDashboard();
+    })();
+  </script>
+</body>
+</html>
